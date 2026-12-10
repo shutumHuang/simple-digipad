@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 簡易課堂版：任何人可讀寫 boards 與 posts
+    // 長期／正式使用請改為需要登入，並限制刪除權限
+    match /boards/{boardId} {
+      allow read, write: if true;
+      match /posts/{postId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>簡易 Digipad</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#202124;--muted:#6b7280;--accent:#f43f5e;--accent2:#e11d48}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--ink);background:#5e8f8c}
+  .hero{max-width:1400px;margin:0 auto 16px;color:#fff}
+  .hero .mode{font-size:13px;opacity:.85}
+  .hero h1{margin:4px 0 2px;font-size:32px;font-weight:800}
+  .hero .desc{font-size:14px;opacity:.9}
+  .hero.dark{color:#202124}
+  /* ---------- Board header (Padlet-like) ---------- */
+  header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(0,0,0,.08);padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .brand{min-width:200px;flex:1}
+  .brand h1{margin:0;font-size:22px;line-height:1.2}
+  .brand .desc{color:var(--muted);font-size:13px;margin-top:2px}
+  .brand .mode{color:var(--muted);font-size:12px}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .toolbar select,.toolbar input[type=search]{padding:8px 10px;border:1px solid #ddd;border-radius:999px;font:inherit;background:#fff}
+  button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:#111827;color:#fff}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid #d1d5db}
+  button.share{background:var(--accent)} button.share:hover{background:var(--accent2)}
+  .swatches{display:flex;gap:6px;align-items:center}
+  .swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);padding:0}
+  /* ---------- Board canvas ---------- */
+  main{min-height:calc(100vh - 70px);padding:22px;background-image:radial-gradient(rgba(0,0,0,.10) 1px, transparent 1px);background-size:22px 22px}
+  .hint{max-width:900px;margin:0 auto 14px;text-align:center;color:rgba(0,0,0,.55);font-size:14px;background:rgba(255,255,255,.55);border-radius:999px;padding:7px 14px}
+  /* Wall = masonry bricks */
+  .wall{column-count:4;column-gap:16px;max-width:1400px;margin:auto}
+  @media(max-width:1100px){.wall{column-count:3}} @media(max-width:760px){.wall{column-count:2}} @media(max-width:480px){.wall{column-count:1}}
+  .wall .card{break-inside:avoid;margin-bottom:16px}
+  /* Grid = equal squares rows */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:1400px;margin:auto}
+  /* Stream = single vertical feed */
+  .stream{max-width:640px;margin:auto;display:flex;flex-direction:column;gap:16px}
+  /* Shelf / Columns = sections */
+  .shelf{display:flex;gap:16px;overflow-x:auto;align-items:flex-start;max-width:100%;padding-bottom:12px}
+  .column{flex:0 0 320px;border-radius:16px;padding:0 4px;min-height:200px}
+  .column h2{font-size:16px;margin:0 0 10px;background:rgba(0,59,59,.5);color:#fff;font-weight:700;padding:11px 14px;border-radius:12px}
+  .column .card{margin-bottom:12px}
+  .addinsection{width:100%;background:rgba(0,59,59,.5);color:#fff;font-size:18px;padding:8px 0;margin-bottom:12px;border-radius:12px}
+  .addinsection:hover{background:rgba(0,59,59,.7)}
+  .addsection{flex:0 0 auto;background:rgba(0,0,0,.35);color:#fff;padding:11px 18px;height:fit-content}
+  /* Freeform */
+  .freeform{position:relative;max-width:1400px;margin:auto;height:1100px}
+  .freeform .card{position:absolute;width:260px;cursor:grab;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+  /* ---------- Post card ---------- */
+  .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.13);word-break:break-word}
+  .card .media img{display:block;width:100%;height:auto}
+  .card .media iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+  .card .media audio{width:100%}
+  .card .body{padding:14px 16px 10px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card .text{white-space:pre-wrap;font-size:15px;line-height:1.55}
+  .card .linkbox{margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 11px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card a{color:#0b57d0;text-decoration:none} .card a:hover{text-decoration:underline}
+  .tag{display:inline-block;font-size:12px;background:rgba(0,0,0,.08);border-radius:999px;padding:2px 9px;margin-top:10px}
+  .card footer{display:flex;align-items:center;gap:8px;padding:10px 16px 13px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+  .avatar{width:26px;height:26px;border-radius:50%;background:#111827;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+  .spacer{flex:1}
+  .iconbtn{background:transparent;color:var(--ink);padding:4px 8px;font-size:14px}
+  .iconbtn:hover{background:rgba(0,0,0,.06)}
+  .comments{border-top:1px solid rgba(0,0,0,.08);padding:10px 16px 13px;font-size:14px}
+  .comments .c{margin:0 0 7px}.comments .c b{margin-right:6px}
+  .comments form{display:flex;gap:6px}.comments input{flex:1;padding:7px 10px;border:1px solid #ddd;border-radius:999px;font:inherit}
+  .comments button{padding:7px 13px}
+  .empty{max-width:560px;margin:60px auto;text-align:center;color:rgba(0,0,0,.55);font-size:17px;line-height:1.7}
+  /* ---------- Floating + button ---------- */
+  #fab{position:fixed;right:26px;bottom:26px;z-index:40;border-radius:999px;background:#facc15;color:#1f2937;font-size:17px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.35);padding:14px 24px}
+  #fab:hover{background:#eab308}
+  .cardhead{display:flex;align-items:center;gap:9px;padding:13px 16px 0}
+  .cardhead .avatar{background:#fde047;color:#713f12;font-weight:700}
+  .cardhead .who{font-size:13px;color:var(--muted);line-height:1.35}
+  .cardhead .who b{color:var(--ink);font-size:14px}
+  /* ---------- Composer modal (floating post window) ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:26px 14px;overflow:auto}
+  .overlay.open{display:flex}
+  .composer{background:#fff;width:min(560px,100%);border-radius:20px;padding:16px 20px 14px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .chead{display:flex;align-items:center;gap:8px}
+  .xbtn{background:transparent;color:var(--ink);font-size:19px;padding:6px 10px}
+  .xbtn:hover{background:rgba(0,0,0,.06)}
+  .pubbtn{background:#111827;color:#fff;font-weight:700;padding:9px 22px}
+  .pubbtn:disabled{background:#e5e7eb;color:#9ca3af;cursor:default}
+  .ftitle{width:100%;border:0;outline:0;font:inherit;font-size:27px;font-weight:600;padding:14px 2px 10px;color:var(--ink);background:transparent}
+  .ftitle::placeholder{color:#9ca3af}
+  .attachzone{border:1.6px dashed #d1d5db;border-radius:14px;padding:14px;margin-top:4px;transition:border-color .15s,background .15s}
+  .attachzone.drag{border-color:#111827;background:rgba(0,0,0,.03)}
+  .toolrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .toolbtn{background:transparent;color:#374151;font-size:21px;padding:9px 12px;border-radius:10px}
+  .toolbtn:hover{background:rgba(0,0,0,.06)}
+  .toolbtn .tlabel{font-size:13px;vertical-align:2px;margin-left:2px}
+  .urlpanel{display:flex;gap:8px;margin-top:10px}
+  .urlpanel input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:10px;font:inherit}
+  .urlpanel button{padding:9px 14px}
+  .attachpreview:empty{display:none}
+  .attachpreview{margin-top:12px}
+  .attachpreview img{max-width:100%;max-height:220px;border-radius:10px;display:block}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.05);border-radius:999px;padding:6px 8px 6px 13px;font-size:13px;max-width:100%}
+  .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip button{background:transparent;color:var(--muted);padding:2px 7px;font-size:13px}
+  .fbody{width:100%;border:0;outline:0;font:inherit;font-size:16px;line-height:1.6;padding:14px 2px;resize:vertical;color:var(--ink);background:transparent}
+  .fbody::placeholder{color:#9ca3af}
+  .bottomrow{display:flex;gap:8px;align-items:center;border-top:1px solid rgba(0,0,0,.07);padding-top:12px;flex-wrap:wrap}
+  .bottomrow select,.bottomrow input{padding:7px 10px;border:1px solid #e5e7eb;border-radius:999px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+  .bottomrow input{width:118px}
+  .bottomrow .bname{color:var(--muted);font-size:12px}
+  .attachnote{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="搜尋貼文…" aria-label="搜尋貼文">
+    <select id="formatSel" aria-label="版面格式">
+      <option value="wall">牆面 Wall</option>
+      <option value="shelf">欄位 Shelf</option>
+      <option value="grid">網格 Grid</option>
+      <option value="stream">串流 Stream</option>
+      <option value="freeform">自由形式 Freeform</option>
+    </select>
+    <select id="sortSel" aria-label="排序">
+      <option value="desc">最新在前</option>
+      <option value="asc">最舊在前</option>
+    </select>
+    <div class="swatches" title="牆面背景">
+      <button class="swatch" data-bg="#5e8f8c" style="background:#5e8f8c" aria-label="藍綠色背景"></button>
+      <button class="swatch" data-bg="#e8e2d5" style="background:#e8e2d5" aria-label="米色背景"></button>
+      <button class="swatch" data-bg="#dbeafe" style="background:#dbeafe" aria-label="藍色背景"></button>
+      <button class="swatch" data-bg="#dcfce7" style="background:#dcfce7" aria-label="綠色背景"></button>
+      <button class="swatch" data-bg="#fce7f3" style="background:#fce7f3" aria-label="粉色背景"></button>
+      <button class="swatch" data-bg="#374151" style="background:#374151" aria-label="深色背景"></button>
+    </div>
+    <button class="ghost" id="newBoardBtn" type="button">＋ 建立新牆</button>
+    <button class="share" id="shareBtn" type="button">分享</button>
+  </div>
+</header>
+
+<main id="boardMain">
+  <div class="hero" id="hero">
+    <div class="mode" id="modeNote">載入中…</div>
+    <h1 id="boardTitle">簡易 Digipad</h1>
+    <div class="desc">按右下角「＋ 張貼」，或在牆上點兩下，就能張貼</div>
+  </div>
+  <div class="hint">小提示：在牆面空白處點兩下也能新增貼文 · 格式可以隨時切換，內容不會不見</div>
+  <div id="board"></div>
+</main>
+
+<button id="fab" type="button" title="新增貼文" aria-label="新增貼文">＋ 張貼</button>
+
+<div class="overlay" id="overlay">
+  <div class="composer" role="dialog" aria-modal="true" aria-label="新增貼文">
+    <div class="chead">
+      <button class="xbtn" id="cancelBtn" type="button" title="關閉">✕</button>
+      <span class="spacer"></span>
+      <button id="publishBtn" class="pubbtn" type="button" disabled>發布</button>
+    </div>
+    <input id="fTitle" class="ftitle" placeholder="Subject" autocomplete="off">
+    <div class="attachzone" id="attachZone">
+      <div class="toolrow">
+        <button type="button" class="toolbtn" id="toolUpload" title="上傳圖片／檔案到 Google Drive">⬆<span class="tlabel">上傳</span></button>
+        <button type="button" class="toolbtn" data-tool="link" title="貼上連結">🔗<span class="tlabel">連結</span></button>
+        <button type="button" class="toolbtn" data-tool="image" title="圖片網址">🖼<span class="tlabel">圖片</span></button>
+        <button type="button" class="toolbtn" data-tool="youtube" title="YouTube 影片">🎬<span class="tlabel">影片</span></button>
+        <button type="button" class="toolbtn" data-tool="audio" title="音訊網址">🎵<span class="tlabel">音訊</span></button>
+      </div>
+      <div class="urlpanel" id="urlPanel" hidden>
+        <input id="urlInput" placeholder="貼上連結…" autocomplete="off">
+        <button type="button" id="urlAddBtn">加入</button>
+      </div>
+      <div class="attachpreview" id="attachPreview"></div>
+      <div class="attachnote" id="uploadStatus">新增 圖片、影片、音頻、連結，或 文件。也可以把檔案拖進這個框，或直接按 Ctrl+V 貼上圖片／連結。</div>
+    </div>
+    <textarea id="fBody" class="fbody" rows="5" placeholder="寫點奇思妙想..."></textarea>
+    <div class="bottomrow">
+      <select id="fColorSel" title="貼文顏色">
+        <option value="#ffffff">⚪ 白色</option>
+        <option value="#fef9c3">🟡 黃色</option>
+        <option value="#fbcfe8">🩷 粉色</option>
+        <option value="#bfdbfe">🔵 藍色</option>
+        <option value="#bbf7d0">🟢 綠色</option>
+        <option value="#ddd6fe">🟣 紫色</option>
+      </select>
+      <input id="fSection" list="sectionList" placeholder="區塊（可選）"><datalist id="sectionList"></datalist>
+      <input id="fAuthor" placeholder="你的名字">
+      <span class="spacer"></span>
+      <span class="bname" id="composerBoardName"></span>
+    </div>
+    <input id="fLink" type="hidden"><input id="fImage" type="hidden"><input id="fYoutube" type="hidden"><input id="fAudio" type="hidden">
+    <input id="fFile" type="file" hidden>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="drive-config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, setDoc, updateDoc, deleteDoc, arrayUnion, increment } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const cfg = window.FIREBASE_CONFIG || {};
+const useFirebase = cfg.apiKey && cfg.apiKey !== "YOUR_API_KEY";
+const params = new URLSearchParams(location.search);
+const boardId = params.get("board") || "demo";
+const $ = id => document.getElementById(id);
+const boardEl = $("board");
+let posts = [], format = localStorage.getItem("fmt-" + boardId) || "shelf", sortDir = "desc", keyword = "", pickedColor = "#ffffff", boardSections = [];
+$("formatSel").value = format;
+
+$("modeNote").textContent = useFirebase ? `Firebase 即時模式 · 牆：${boardId}` : "本機示範模式（資料只存這台裝置）· 牆：" + boardId;
+
+/* ---------- data layer ---------- */
+let db = null, postsCol = null;
+if (useFirebase) {
+  const app = initializeApp(cfg); db = getFirestore(app);
+  postsCol = collection(db, "boards", boardId, "posts");
+  const b = await getDoc(doc(db, "boards", boardId));
+  if (b.exists()) { if (b.data().title) $("boardTitle").textContent = b.data().title; if (b.data().background) applyBg(b.data().background); if (Array.isArray(b.data().sections)) boardSections = b.data().sections; }
+  onSnapshot(query(postsCol, orderBy("createdAt", "desc")), snap => { posts = snap.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().createdAt?.toDate ? d.data().createdAt.toDate().getTime() : Date.now() })); render(); });
+} else {
+  const t = localStorage.getItem("board-title-" + boardId); if (t) $("boardTitle").textContent = t;
+  const bg = localStorage.getItem("bg-" + boardId); if (bg) applyBg(bg);
+  boardSections = JSON.parse(localStorage.getItem("sections-" + boardId) || "[]");
+  posts = loadLocal(); render();
+}
+function loadLocal(){ return JSON.parse(localStorage.getItem("posts2-" + boardId) || "[]"); }
+function saveLocal(){ localStorage.setItem("posts2-" + boardId, JSON.stringify(posts)); }
+async function dbAdd(post){ if (useFirebase) await addDoc(postsCol, { ...post, createdAt: serverTimestamp() }); else { post.id = Math.random().toString(36).slice(2,10); post.ts = Date.now(); posts.unshift(post); saveLocal(); render(); } }
+async function dbUpdate(id, data){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), data); else { const p = posts.find(x=>x.id===id); Object.assign(p, data); saveLocal(); render(); } }
+async function dbDelete(id){ if (confirm("確定要刪除這則貼文嗎？")) { if (useFirebase) await deleteDoc(doc(db, "boards", boardId, "posts", id)); else { posts = posts.filter(x=>x.id!==id); saveLocal(); render(); } } }
+async function dbLike(id){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { likes: increment(1) }); else { const p = posts.find(x=>x.id===id); p.likes = (p.likes||0)+1; saveLocal(); render(); } }
+async function dbComment(id, c){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { comments: arrayUnion(c) }); else { const p = posts.find(x=>x.id===id); (p.comments ||= []).push(c); saveLocal(); render(); } }
+
+/* ---------- helpers ---------- */
+const esc = s => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
+const DARK_BGS = ["#5e8f8c", "#374151"];
+function applyBg(color){ document.body.style.background = color; $("hero").classList.toggle("dark", !DARK_BGS.includes(color)); }
+const ytId = u => { const m = (u||"").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/); return m ? m[1] : null; };
+function relTime(ts){ if(!ts) return ""; const s=(Date.now()-ts)/1000; if(s<60) return "剛剛"; if(s<3600) return Math.floor(s/60)+" 分鐘前"; if(s<86400) return Math.floor(s/3600)+" 小時前"; return Math.floor(s/86400)+" 天前"; }
+function mediaHTML(p){
+  const id = ytId(p.youtube || "");
+  if (id) return `<div class="media"><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen title="YouTube"></iframe></div>`;
+  if (p.driveId && (p.fileMime === "application/pdf" || (p.fileMime || "").startsWith("video/"))) return `<div class="media"><iframe src="https://drive.google.com/file/d/${p.driveId}/preview" allowfullscreen title="Drive 預覽"></iframe></div>`;
+  const img = p.imageUrl || "";
+  if (img) return `<div class="media"><img src="${esc(img)}" alt="" loading="lazy"></div>`;
+  if (p.audio) return `<div class="media"><audio controls src="${esc(p.audio)}"></audio></div>`;
+  return "";
+}
+function domainOf(u){ try { return new URL(u).hostname.replace(/^www\./,""); } catch { return ""; } }
+function cardHTML(p){
+  const comments = (p.comments||[]).map(c=>`<p class="c"><b>${esc(c.author||"匿名")}</b>${esc(c.text||"")}</p>`).join("");
+  const hasMedia = ytId(p.youtube||"") || p.imageUrl || p.audio || (p.driveId && (p.fileMime==="application/pdf" || (p.fileMime||"").startsWith("video/")));
+  return `<article class="card" data-id="${p.id}" style="background:${esc(p.color||"#ffffff")}">
+    <div class="cardhead">
+      <span class="avatar">${esc((p.author||"匿").trim().slice(0,1))}</span>
+      <span class="who"><b>${esc(p.author||"匿名")}</b><br>${relTime(p.ts)}</span>
+      <span class="spacer"></span>
+      <button class="iconbtn act-del" type="button" title="刪除貼文">⋮</button>
+    </div>
+    <div class="body">
+      ${p.title?`<h3>${esc(p.title)}</h3>`:""}
+      ${p.body?`<div class="text">${esc(p.body)}</div>`:""}
+    </div>
+    ${mediaHTML(p)}
+    <div class="body" style="padding-top:4px">
+      ${p.fileName?`<div class="linkbox">📎 <a href="https://drive.google.com/file/d/${esc(p.driveId||"")}/view" target="_blank" rel="noopener">${esc(p.fileName)}</a></div>`:""}
+      ${p.link?`<div class="linkbox">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener">${hasMedia ? esc(domainOf(p.link) || p.link) : esc(p.link)}</a></div>`:""}
+      ${p.section && format!=="shelf" ?`<span class="tag">${esc(p.section)}</span>`:""}
+    </div>
+    <footer>
+      <button class="iconbtn act-like" type="button">❤ ${p.likes||0}</button>
+      <span class="spacer"></span>
+      <button class="iconbtn act-comment" type="button">💬 ${(p.comments||[]).length}</button>
+    </footer>
+    <div class="comments" hidden>
+      ${comments || "<p class='c'>還沒有留言</p>"}
+      <form class="cform"><input name="ctext" placeholder="寫留言…" maxlength="300"><button type="submit">送出</button></form>
+    </div>
+    <div style="border-top:1px solid rgba(0,0,0,.08);padding:9px 16px 12px">
+      <button class="iconbtn act-comment2" type="button" style="padding:0">＋ 新增留言</button>
+    </div>
+  </article>`;
+}
+function visiblePosts(){
+  let list = [...posts];
+  if (keyword) list = list.filter(p => ((p.title||"")+(p.body||"")+(p.author||"")+(p.section||"")).toLowerCase().includes(keyword));
+  list.sort((a,b)=> sortDir==="desc" ? (b.ts||0)-(a.ts||0) : (a.ts||0)-(b.ts||0));
+  return list;
+}
+function bindCards(root){
+  root.querySelectorAll(".card").forEach(card=>{
+    const id = card.dataset.id;
+    card.querySelector(".act-like").onclick = ()=>dbLike(id);
+    card.querySelector(".act-del").onclick = ()=>dbDelete(id);
+    const box = card.querySelector(".comments");
+    card.querySelector(".act-comment").onclick = ()=>{ box.hidden = !box.hidden; };
+    const c2 = card.querySelector(".act-comment2"); if (c2) c2.onclick = ()=>{ box.hidden = false; box.querySelector("input")?.focus(); };
+    card.querySelector(".cform").onsubmit = e=>{ e.preventDefault(); const t = e.target.ctext.value.trim(); if(!t) return; dbComment(id, { author: ($("fAuthor").value || localStorage.getItem("author") || "匿名"), text: t }); };
+  });
+}
+function render(){
+  const list = visiblePosts();
+  $("sectionList").innerHTML = [...new Set(posts.map(p=>p.section).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
+  if (!list.length && !(format==="shelf" && boardSections.length)) { boardEl.className=""; boardEl.innerHTML = `<div class="empty">還沒有貼文。<br>按右下角的「＋ 張貼」，或在牆上點兩下，貼上第一張吧！</div>`; return; }
+  if (format === "shelf") {
+    const sections = [...new Set([...boardSections, ...list.map(p=>p.section||"未分類")])];
+    boardEl.className = "shelf";
+    boardEl.innerHTML = sections.map(s=>`<div class="column"><h2>${esc(s)}</h2><button class="addinsection" type="button" data-section="${esc(s)}">＋</button>${list.filter(p=>(p.section||"未分類")===s).map(cardHTML).join("")}</div>`).join("") + `<button class="addsection" id="addSectionBtn" type="button">＋ 新增區段</button>`;
+    boardEl.querySelectorAll(".addinsection").forEach(b=> b.onclick = ()=>{ openComposer(b.dataset.section === "未分類" ? "" : b.dataset.section); });
+    $("addSectionBtn").onclick = async ()=>{
+      const name = prompt("新區段的名稱？（例如：五甲、作品、心得）"); if (!name || !name.trim()) return;
+      boardSections = [...new Set([...boardSections, name.trim()])];
+      if (useFirebase) await setDoc(doc(db,"boards",boardId), { sections: boardSections }, { merge:true }); else localStorage.setItem("sections-" + boardId, JSON.stringify(boardSections));
+      render();
+    };
+  } else if (format === "freeform") {
+    boardEl.className = "freeform";
+    boardEl.innerHTML = list.map((p,i)=>{ const x = p.x ?? (30 + (i%4)*290), y = p.y ?? (20 + Math.floor(i/4)*300); return cardHTML(p).replace('class="card"', `class="card" style="left:${x}px;top:${y}px;background:${esc(p.color||"#ffffff")}"`); }).join("");
+    enableDrag();
+  } else {
+    boardEl.className = format; // wall | grid | stream
+    boardEl.innerHTML = list.map(cardHTML).join("");
+  }
+  bindCards(boardEl);
+}
+function enableDrag(){
+  boardEl.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("pointerdown", e=>{
+      if (e.target.closest("button,a,input,iframe,audio,form")) return;
+      const r = card.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = ev=>{ card.style.left = Math.max(0, ev.clientX - br.left - dx + boardEl.scrollLeft) + "px"; card.style.top = Math.max(0, ev.clientY - br.top - dy) + "px"; };
+      const up = ()=>{ window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); dbUpdate(card.dataset.id, { x: parseInt(card.style.left), y: parseInt(card.style.top) }); };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    });
+  });
+}
+
+/* ---------- toolbar ---------- */
+$("formatSel").onchange = e=>{ format = e.target.value; localStorage.setItem("fmt-" + boardId, format); render(); };
+$("sortSel").onchange = e=>{ sortDir = e.target.value; render(); };
+$("search").oninput = e=>{ keyword = e.target.value.trim().toLowerCase(); render(); };
+$("shareBtn").onclick = async ()=>{ try { await navigator.clipboard.writeText(location.href); $("shareBtn").textContent = "連結已複製 ✓"; setTimeout(()=>$("shareBtn").textContent="分享", 1800); } catch { prompt("複製這個連結分享：", location.href); } };
+document.querySelectorAll(".swatch").forEach(b=> b.onclick = async ()=>{ applyBg(b.dataset.bg); if (useFirebase) await setDoc(doc(db,"boards",boardId), { background: b.dataset.bg }, { merge:true }); else localStorage.setItem("bg-" + boardId, b.dataset.bg); });
+$("newBoardBtn").onclick = async ()=>{
+  const t = prompt("新牆的標題？", "我的課堂牆"); if(!t) return;
+  const id = Math.random().toString(36).slice(2,9);
+  if (useFirebase) await setDoc(doc(db,"boards",id), { title:t });
+  else localStorage.setItem("board-title-" + id, t);
+  location.search = "?board=" + id;
+};
+
+/* ---------- composer (Padlet-style: one window, paste & post) ---------- */
+const overlay = $("overlay");
+let driveAttach = null, urlTool = "link";
+const DEFAULT_STATUS = "新增 圖片、影片、音頻、連結，或 文件。也可以把檔案拖進這個框，或直接按 Ctrl+V 貼上圖片／連結。";
+function hasContent(){ return $("fTitle").value.trim() || $("fBody").value.trim() || $("fLink").value || $("fImage").value || $("fYoutube").value || $("fAudio").value || driveAttach; }
+function refreshPublish(){ $("publishBtn").disabled = !hasContent(); }
+function refreshPreview(){
+  const pv = $("attachPreview"); let html = "";
+  if ($("fImage").value) html += `<img src="${esc($("fImage").value)}" alt="">`;
+  const chips = [];
+  if (driveAttach) chips.push(["📎 " + driveAttach.name, "file"]);
+  if ($("fYoutube").value) chips.push(["🎬 YouTube 影片", "youtube"]);
+  if ($("fAudio").value) chips.push(["🎵 音訊", "audio"]);
+  if ($("fLink").value) chips.push(["🔗 " + (domainOf($("fLink").value) || $("fLink").value), "link"]);
+  if ($("fImage").value && !driveAttach) chips.push(["🖼 圖片", "image"]);
+  html += chips.map(([t,k])=>`<span class="chip"><span>${esc(t)}</span><button type="button" data-clear="${k}" title="移除">✕</button></span>`).join(" ");
+  pv.innerHTML = html;
+  pv.querySelectorAll("[data-clear]").forEach(b=> b.onclick = ()=>{ clearAttach(b.dataset.clear); });
+  refreshPublish();
+}
+function clearAttach(kind){
+  if (kind === "file") { driveAttach = null; if (($("fImage").value || "").includes("drive.google.com/thumbnail")) $("fImage").value = ""; }
+  if (kind === "link") $("fLink").value = "";
+  if (kind === "image") { $("fImage").value = ""; driveAttach = null; }
+  if (kind === "youtube") $("fYoutube").value = "";
+  if (kind === "audio") $("fAudio").value = "";
+  refreshPreview();
+}
+function attachUrl(raw){
+  const u = (raw || "").trim(); if (!u) return;
+  if (ytId(u)) $("fYoutube").value = u;
+  else if (/\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(u) || u.includes("drive.google.com/thumbnail")) $("fImage").value = u;
+  else if (/\.(mp3|wav|m4a|ogg)(\?|#|$)/i.test(u)) $("fAudio").value = u;
+  else $("fLink").value = u;
+  refreshPreview();
+}
+const openComposer = (section)=>{ overlay.classList.add("open"); $("fAuthor").value = localStorage.getItem("author") || ""; if (typeof section === "string") $("fSection").value = section; $("composerBoardName").textContent = $("boardTitle").textContent; refreshPublish(); setTimeout(()=>$("fTitle").focus(), 50); };
+const closeComposer = ()=> overlay.classList.remove("open");
+$("fab").onclick = ()=>openComposer();
+$("cancelBtn").onclick = closeComposer;
+overlay.addEventListener("click", e=>{ if(e.target===overlay) closeComposer(); });
+$("boardMain").addEventListener("dblclick", e=>{ if(!e.target.closest(".card")) openComposer(); });
+["fTitle","fBody"].forEach(id=> $(id).addEventListener("input", refreshPublish));
+$("fColorSel").onchange = e=>{ pickedColor = e.target.value; };
+/* tool buttons */
+$("toolUpload").onclick = ()=> $("fFile").click();
+document.querySelectorAll("[data-tool]").forEach(b=> b.onclick = ()=>{
+  urlTool = b.dataset.tool;
+  const ph = { link: "貼上連結後按「加入」…", image: "貼上圖片網址後按「加入」…", youtube: "貼上 YouTube 網址後按「加入」…", audio: "貼上音訊網址後按「加入」…" }[urlTool];
+  $("urlInput").placeholder = ph; $("urlPanel").hidden = false; $("urlInput").focus();
+});
+function commitUrl(){
+  const u = $("urlInput").value.trim(); if (!u) { $("urlPanel").hidden = true; return; }
+  if (urlTool === "youtube") $("fYoutube").value = u;
+  else if (urlTool === "image") $("fImage").value = u;
+  else if (urlTool === "audio") $("fAudio").value = u;
+  else attachUrl(u);
+  $("urlInput").value = ""; $("urlPanel").hidden = true; refreshPreview();
+}
+$("urlAddBtn").onclick = commitUrl;
+$("urlInput").addEventListener("keydown", e=>{ if (e.key === "Enter") { e.preventDefault(); commitUrl(); } });
+/* paste & drag-drop: paste an image/link or drop a file, then just press 發布 */
+document.addEventListener("paste", e=>{
+  if (!overlay.classList.contains("open")) return;
+  const items = [...(e.clipboardData?.items || [])];
+  const fileItem = items.find(i=> i.kind === "file");
+  if (fileItem) { const f = fileItem.getAsFile(); if (f) { e.preventDefault(); handleFile(f); } return; }
+  const text = e.clipboardData?.getData("text") || "";
+  if (/^https?:\/\/\S+$/.test(text.trim()) && !["fBody","fTitle","fAuthor","fSection"].includes(document.activeElement?.id)) { e.preventDefault(); attachUrl(text); }
+});
+const az = $("attachZone");
+az.addEventListener("dragover", e=>{ e.preventDefault(); az.classList.add("drag"); });
+az.addEventListener("dragleave", ()=> az.classList.remove("drag"));
+az.addEventListener("drop", e=>{ e.preventDefault(); az.classList.remove("drag"); const f = e.dataTransfer?.files?.[0]; if (f) handleFile(f); });
+/* publish */
+$("publishBtn").onclick = async ()=>{
+  if (!hasContent()) return;
+  const author = $("fAuthor").value.trim(); localStorage.setItem("author", author);
+  const post = { author, section: $("fSection").value.trim(), title: $("fTitle").value.trim(), body: $("fBody").value.trim(), link: $("fLink").value.trim(), imageUrl: $("fImage").value.trim(), youtube: $("fYoutube").value.trim(), audio: $("fAudio").value.trim(), color: pickedColor, likes: 0, comments: [], driveId: driveAttach?.id || "", fileName: driveAttach?.name || "", fileMime: driveAttach?.mime || "" };
+  await dbAdd(post);
+  ["fSection","fTitle","fBody","fLink","fImage","fYoutube","fAudio","fFile"].forEach(id=>$(id).value="");
+  driveAttach = null; $("uploadStatus").textContent = DEFAULT_STATUS; refreshPreview();
+  closeComposer();
+};
+
+/* ---------- Google Drive upload (via Apps Script Web App) ---------- */
+async function handleFile(file){
+  const url = window.DRIVE_UPLOAD_URL || "";
+  const status = $("uploadStatus");
+  if (!url) { status.textContent = "尚未設定 Google Drive 上傳服務，請老師先完成 Apps Script 部署。"; return; }
+  if (file.size > 15 * 1024 * 1024) { status.textContent = "檔案超過 15 MB，請壓縮或改用連結分享。"; return; }
+  status.textContent = `上傳「${file.name || "貼上的圖片"}」到 Google Drive 中…`;
+  refreshPublish();
+  try {
+    const dataBase64 = await new Promise((res, rej)=>{ const r = new FileReader(); r.onload = ()=>res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
+    const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ filename: file.name || "pasted-image.png", mimeType: file.type || "application/octet-stream", dataBase64, boardId }) });
+    const out = await resp.json();
+    if (!out.ok) throw new Error(out.error || "upload failed");
+    driveAttach = { id: out.id, name: file.name || "貼上的圖片", mime: file.type };
+    if ((file.type||"").startsWith("image/")) $("fImage").value = `https://drive.google.com/thumbnail?id=${out.id}&sz=w1200`;
+    status.textContent = `✓ 已上傳：${driveAttach.name}，按右上角「發布」就完成。`;
+  } catch (err) { status.textContent = "上傳失敗：" + err.message + "。可以改用「連結／圖片」按鈕貼上網址。"; }
+  refreshPreview();
+}
+$("fFile").addEventListener("change", e=>{ const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ""; });
+</script>
+</body>
+</html>
