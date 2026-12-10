@@ -1,0 +1,5 @@
+name: "teacher_wall_posting"
+title: "Teacher Wall AI Posting"
+description: "Create boards and publish posts on a self-hosted Teacher Wall (simple-digipad) through the Firestore REST API when the user asks an AI to add classroom content."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -81,8 +81,12 @@ apps-script/
   README.md           Apps Script 部署步驟
 firebase.json         Firebase 部署設定
 firestore.rules       Firestore 安全規則（課堂開放版）
+ai-posting-skill/     AI 張貼技能包（讓 AI 直接建牆、發文、編輯）
 ```
 
+## AI 張貼技能包
+
+`ai-posting-skill/` 是一份給 AI 助理用的技能包：設定好你自己的 Firebase 專案 ID 後，AI 就能透過 Firestore REST 直接幫你建牆、發文（文字／連結／YouTube／圖片／音訊）、編輯卡片與區段。用法見 [ai-posting-skill/SKILL.md](ai-posting-skill/SKILL.md)。
 
 ## 開發
 
