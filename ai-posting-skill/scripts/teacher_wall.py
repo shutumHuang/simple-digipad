@@ -172,6 +172,7 @@ def update_post(args):
         "title": args.title, "body": args.body, "section": args.section,
         "author": args.author, "color": args.color, "link": args.link,
         "imageUrl": args.image_url, "youtube": args.youtube, "audio": args.audio_url,
+        "driveId": args.drive_id, "fileName": args.file_name, "fileMime": args.file_mime,
     }
     for key, value in mapping.items():
         if value is not None:
@@ -281,6 +282,9 @@ def main():
     p.add_argument("--youtube", default=None)
     p.add_argument("--audio-url", default=None)
     p.add_argument("--order", type=int, default=None, help="Manual position inside the section column (smaller = higher).")
+    p.add_argument("--drive-id", default=None, help="Google Drive file id for an uploaded attachment.")
+    p.add_argument("--file-name", default=None)
+    p.add_argument("--file-mime", default=None)
 
     p = sub.add_parser("rename-section", help="Rename a section and move its posts with it (unowned boards; owned boards are owner-only).")
     p.add_argument("--board", required=True, dest="board_id")

@@ -1,12 +1,35 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 簡易課堂版：任何人可讀寫 boards 與 posts
-    // 長期／正式使用請改為需要登入，並限制刪除權限
+    // 課堂版 + 牆主制：
+    // - 任何人可讀牆面與貼文、可以貼文、按讚（學生免登入）
+    // - 留言需登入 Google 帳號，留言顯示帳號名稱與裝置類型
+    // - 牆面有牆主（ownerUid）時，只有牆主能改/刪牆面設定與刪除貼文
+    // - 還沒有牆主的牆，任何人可管理；登入的使用者可以認領（ownerUid 只能設成自己）
+    function boardData(boardId) {
+      return get(/databases/$(database)/documents/boards/$(boardId)).data;
+    }
     match /boards/{boardId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if !('ownerUid' in request.resource.data)
+                    || request.resource.data.ownerUid == ''
+                    || (request.auth != null && request.auth.uid == request.resource.data.ownerUid);
+      allow update: if resource.data.get('ownerUid', '') == ''
+                    ? (request.resource.data.get('ownerUid', '') == ''
+                       || (request.auth != null && request.auth.uid == request.resource.data.ownerUid))
+                    : (request.auth != null && request.auth.uid == resource.data.ownerUid);
+      allow delete: if resource.data.get('ownerUid', '') == ''
+                    || (request.auth != null && request.auth.uid == resource.data.ownerUid);
       match /posts/{postId} {
-        allow read, write: if true;
+        allow read, create: if true;
+        // 留言登入開關（每面牆由牆主決定，存在牆面文件 commentsRequireLogin）：
+        // 未登入者只能更新留言以外的欄位（例如按讚）；變更 comments 陣列時，
+        // 若該牆開啟了留言需登入，必須是登入使用者，該牆未開啟時免登入也可留言
+        allow update: if request.auth != null
+                      || request.resource.data.comments == resource.data.comments
+                      || boardData(boardId).get('commentsRequireLogin', false) == false;
+        allow delete: if boardData(boardId).get('ownerUid', '') == ''
+                      || (request.auth != null && request.auth.uid == boardData(boardId).get('ownerUid', ''));
       }
     }
   }

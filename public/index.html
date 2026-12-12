@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>簡易 Digipad</title>
+<title>YRES Teacher Wall</title>
 <style>
   *{box-sizing:border-box}
   :root{--ink:#202124;--muted:#6b7280;--accent:#f43f5e;--accent2:#e11d48}
@@ -40,7 +40,15 @@
   /* Shelf / Columns = sections */
   .shelf{display:flex;gap:16px;overflow-x:auto;align-items:flex-start;max-width:100%;padding-bottom:12px}
   .column{flex:0 0 320px;border-radius:16px;padding:0 4px;min-height:200px}
-  .column h2{font-size:16px;margin:0 0 10px;background:rgba(0,59,59,.5);color:#fff;font-weight:700;padding:11px 14px;border-radius:12px}
+  .column h2{font-size:16px;margin:0 0 10px;background:rgba(0,59,59,.5);color:#fff;font-weight:700;padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:8px}
+  .column h2 .secname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sec-edit{background:transparent;color:#fff;padding:2px 8px;font-size:15px}
+  .sec-edit:hover{background:rgba(255,255,255,.22)}
+  #boardDesc.mgr{cursor:pointer}
+  .grip{cursor:grab;touch-action:none;color:var(--muted);font-size:16px;padding:2px 4px;user-select:none;-webkit-user-select:none}
+  .grip:active{cursor:grabbing}
+  .card.dragging{position:fixed;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.35);transform:rotate(2deg);pointer-events:none;margin:0}
+  .dragph{border:2px dashed rgba(0,0,0,.35);border-radius:18px;margin-bottom:12px;background:rgba(255,255,255,.35)}
   .column .card{margin-bottom:12px}
   .addinsection{width:100%;background:rgba(0,59,59,.5);color:#fff;font-size:18px;padding:8px 0;margin-bottom:12px;border-radius:12px}
   .addinsection:hover{background:rgba(0,59,59,.7)}
@@ -65,7 +73,7 @@
   .iconbtn{background:transparent;color:var(--ink);padding:4px 8px;font-size:14px}
   .iconbtn:hover{background:rgba(0,0,0,.06)}
   .comments{border-top:1px solid rgba(0,0,0,.08);padding:10px 16px 13px;font-size:14px}
-  .comments .c{margin:0 0 7px}.comments .c b{margin-right:6px}
+  .comments .c{margin:0 0 7px}.comments .c b{margin-right:6px}.comments .c .dev{color:var(--muted);font-size:12px;margin-left:6px}
   .comments form{display:flex;gap:6px}.comments input{flex:1;padding:7px 10px;border:1px solid #ddd;border-radius:999px;font:inherit}
   .comments button{padding:7px 13px}
   .empty{max-width:560px;margin:60px auto;text-align:center;color:rgba(0,0,0,.55);font-size:17px;line-height:1.7}
@@ -109,12 +117,164 @@
   .bottomrow input{width:118px}
   .bottomrow .bname{color:var(--muted);font-size:12px}
   .attachnote{font-size:12px;color:var(--muted);margin-top:10px}
+  /* ---------- Home (intro / my boards) ---------- */
+  body.home #contentBar{display:none}
+  /* ---------- Phase 1: layered header, more menu, appearance drawer ---------- */
+  header{flex-direction:column;align-items:stretch;gap:8px}
+  .l1{display:flex;gap:12px;align-items:center}
+  .brandlink{font-size:19px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .statusdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;flex:0 0 auto}
+  .statusdot.live{background:#22c55e}
+  .herorow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .herorow h1{margin:4px 0 2px}
+  .morewrap{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);padding:6px;min-width:190px;z-index:35;display:flex;flex-direction:column}
+  .menu[hidden]{display:none}
+  .menu button{background:transparent;color:var(--ink);text-align:left;padding:10px 12px;border-radius:9px}
+  .menu button:hover{background:rgba(0,0,0,.06)}
+  .menu button.danger{color:#dc2626}
+  #drawerScrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:44}
+  #drawerScrim[hidden]{display:none}
+  #drawer{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);background:#fff;z-index:45;box-shadow:-18px 0 44px rgba(0,0,0,.3);padding:18px;overflow:auto}
+  #drawer[hidden]{display:none}
+  #drawer h4{margin:20px 0 10px;font-size:14px;color:var(--muted)}
+  .drawerhead{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+  #drawer .swatches{gap:10px}
+  #drawer .swatch{width:34px;height:34px}
+  .fmtbtns{display:flex;flex-wrap:wrap;gap:8px}
+  .fmtbtns button{background:#f3f4f6;color:var(--ink)}
+  .fmtbtns button.on{background:#111827;color:#fff}
+  #boardTitle.mgr{cursor:pointer}
+  /* ---------- Phase 2: text size, student mode, mobile nav, touch targets ---------- */
+  body.bigtext .card h3{font-size:20px}
+  body.bigtext .card .text{font-size:18px;line-height:1.65}
+  body.bigtext .comments{font-size:16px}
+  body.bigtext .card footer{font-size:15px}
+  body.student #appearanceBtn,body.student #moreBtn{display:none}
+  #mobileNav{display:none}
+  @media(max-width:640px){
+    #mobileNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:42;background:rgba(255,255,255,.97);border-top:1px solid rgba(0,0,0,.12);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+    #mobileNav a,#mobileNav button{flex:1;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:19px;padding:6px 0;text-decoration:none;border-radius:10px}
+    #mobileNav span{font-size:11px}
+    #mobileNav .mpost{color:#92400e;font-weight:800}
+    body:not(.home) #fab{display:none}
+    body.home #mPost{display:none}
+    main{padding-bottom:76px}
+  }
+  @media(max-width:1024px){
+    .iconbtn{min-width:44px;min-height:44px}
+    .toolbar button,.toolbar select{min-height:44px}
+    .menu button{padding:13px 14px}
+    .l1 button{min-height:44px}
+  }
+  /* Desktop: merge the two header rows into a single row */
+  @media(min-width:1025px){
+    header{flex-direction:row;align-items:center;gap:16px;flex-wrap:nowrap}
+    .l1{display:contents}
+    .l1 .spacer{display:none}
+    #authArea{order:3;margin-left:auto;white-space:nowrap}
+    #contentBar{order:2;flex-wrap:nowrap}
+  }
+  .homewrap{max-width:980px;margin:0 auto;padding:34px 20px 60px}
+  .hometitle{color:#fff;font-size:38px;font-weight:800;margin:6px 0 10px}
+  .homelead{color:rgba(255,255,255,.92);font-size:17px;line-height:1.65;margin:0 0 18px}
+  .homecta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+  .homecta button{background:#facc15;color:#1f2937;font-weight:700;font-size:16px;padding:12px 24px}
+  .homecta button:hover{background:#eab308}
+  .homedemo{color:#fff;font-weight:600}
+  .featuregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .feature{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.13)}
+  .feature b{font-size:16px}
+  .feature span{font-size:14px;line-height:1.55;color:#4b5563}
+  .homesteps{color:rgba(255,255,255,.92);margin-top:24px;font-size:15px}
+  .boardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .boardcard{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;flex-direction:column;gap:8px}
+  .boardcard .t{font-size:17px;font-weight:700}
+  .boardcard .i{font-size:12px;color:var(--muted)}
+  .boardcard .rowb{display:flex;gap:8px;margin-top:6px}
+  .boardcard a.open{flex:1;text-align:center;background:#111827;color:#fff;border-radius:999px;padding:9px 0;text-decoration:none;font-weight:600}
+  .boardcard.create{align-items:center;justify-content:center;min-height:132px;background:rgba(255,255,255,.16);color:#fff;border:2px dashed rgba(255,255,255,.65);cursor:pointer;font-size:17px;font-weight:700;box-shadow:none}
+  /* ---------- Slideshow ---------- */
+  .slides{position:fixed;inset:0;background:#0b1120;z-index:60;display:none;flex-direction:column;color:#fff;overflow:hidden}
+  .slides.open{display:flex}
+  #ambBg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(34px) brightness(.42);transform:scale(1.18);z-index:0}
+  .slides>*{position:relative;z-index:1}
+  .slides .chrome{transition:opacity .45s}
+  .slides.idle .chrome{opacity:0;pointer-events:none}
+  .slides.idle{cursor:none}
+  .slides-top{display:flex;gap:10px;align-items:center;padding:12px 16px;font-size:15px}
+  #slideCounter{font-size:17px;font-weight:700}
+  .sbtn{background:rgba(255,255,255,.14);color:#fff;padding:8px 15px;backdrop-filter:blur(6px)}
+  .sbtn:hover{background:rgba(255,255,255,.24)}
+  .sbtn.on{background:#facc15;color:#1f2937;font-weight:700}
+  .sbtn:disabled{opacity:.35;cursor:default}
+  .spotbadge{background:#dc2626;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  .slide-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:2px 66px;min-height:0;width:100%}
+  .slidecard{background:#fff;color:var(--ink);border-radius:20px;max-width:min(1680px,100%);width:100%;padding:22px 26px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .slidecard.mediacard{padding:14px}
+  .slidecard.textslide{background:transparent;color:#fff;box-shadow:none;text-align:center;max-width:1000px}
+  .slidecard.textslide h3{font-size:44px;line-height:1.3}
+  .slidecard.textslide .text{font-size:26px;line-height:1.6}
+  .slidecard h3{font-size:30px;margin:10px 0 8px}
+  .slidecard .text{font-size:21px;line-height:1.65;white-space:pre-wrap}
+  .mwrap{position:relative;border-radius:14px;overflow:hidden;background:#000}
+  .mwrap .media img{width:100%;max-height:calc(100dvh - 196px);object-fit:contain;display:block;background:#000}
+  .mwrap .media iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+  .mwrap .media audio{width:100%}
+  .mcap{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(10,16,28,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;color:#fff;padding:16px 22px 14px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .45s ease,opacity .45s ease}
+  .mcap.hidden{transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
+  .mcapToggle{position:absolute;right:14px;bottom:14px;z-index:2;background:rgba(10,16,28,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .3s}
+  .mcapToggle:hover{background:rgba(10,16,28,.75)}
+  .mcap .t{font-size:27px;font-weight:700;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .mcap .b{font-size:21px;line-height:1.6;white-space:pre-wrap;margin-top:6px;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+  .mcap .a{font-size:14px;opacity:.85;margin-top:6px}
+  .edge{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:56px;height:96px;border-radius:14px;background:rgba(255,255,255,.10);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .edge:hover{background:rgba(255,255,255,.22)}
+  .edge:disabled{opacity:.25}
+  .edge.left{left:10px}.edge.right{right:10px}
+  .slides-nav{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px}
+  .slides-nav select{padding:8px 10px;border-radius:999px;border:0;font:inherit}
+  .navbtn{font-size:18px;padding:8px 20px}
+  .loopchk{font-size:14px;display:inline-flex;gap:5px;align-items:center}
+  .filmstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 14px;justify-content:flex-start}
+  .thumb{flex:0 0 auto;width:104px;height:64px;border-radius:9px;border:3px solid transparent;background:rgba(255,255,255,.12);color:#fff;font-size:11px;padding:5px;overflow:hidden;cursor:pointer;text-align:left}
+  .thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+  .thumb.cur{border-color:#facc15}
+  .qrpanel{position:absolute;right:18px;top:60px;background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;font-size:13px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:5}
+  /* ---------- Card slideshow preview ---------- */
+  .preview{position:fixed;inset:0;background:rgba(5,10,20,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:65;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .preview.open{display:flex}
+  .preview-stage{width:min(1280px,96vw);max-height:86dvh;display:flex;align-items:center;justify-content:center}
+  .preview-stage .slidecard{max-width:100%}
+  .preview-bar{display:flex;gap:10px;align-items:center;margin-top:14px;color:#fff;font-size:14px;opacity:.92}
+  .card{cursor:pointer}
+  /* ---------- PDF export (print) ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:0}
+    body>*{display:none !important}
+    #printArea{display:block !important}
+    .printslide{width:297mm;height:209mm;page-break-after:always;overflow:hidden;background:#fff;color:#1f2937;padding:12mm 14mm;box-sizing:border-box;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .printslide:last-child{page-break-after:auto}
+    .printslide .psec{font-size:11pt;color:#5e8f8c;font-weight:700}
+    .printslide h2{font-size:24pt;margin:2mm 0 4mm;line-height:1.3}
+    .printslide img.pimg{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff}
+    .printslide .pbody{font-size:13pt;line-height:1.6;white-space:pre-wrap;margin-top:4mm}
+    .printslide .pfoot{font-size:10pt;color:#64748b;margin-top:3mm}
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="toolbar">
-    <input type="search" id="search" placeholder="搜尋貼文…" aria-label="搜尋貼文">
+  <div class="l1">
+    <a class="brandlink" href="./">YRES Teacher Wall</a>
+    <span class="statusdot" id="statusDot" title="連線狀態"></span>
+    <span class="spacer"></span>
+    <span id="authArea"><button class="ghost" id="loginBtn" type="button">以 Google 登入</button></span>
+  </div>
+  <div class="toolbar" id="contentBar">
+    <button class="ghost" id="searchToggle" type="button" aria-label="搜尋貼文">🔍 搜尋</button>
+    <input type="search" id="search" placeholder="搜尋貼文…" aria-label="搜尋貼文" hidden>
     <select id="formatSel" aria-label="版面格式">
       <option value="wall">牆面 Wall</option>
       <option value="shelf">欄位 Shelf</option>
@@ -126,30 +286,72 @@
       <option value="desc">最新在前</option>
       <option value="asc">最舊在前</option>
     </select>
-    <div class="swatches" title="牆面背景">
-      <button class="swatch" data-bg="#5e8f8c" style="background:#5e8f8c" aria-label="藍綠色背景"></button>
-      <button class="swatch" data-bg="#e8e2d5" style="background:#e8e2d5" aria-label="米色背景"></button>
-      <button class="swatch" data-bg="#dbeafe" style="background:#dbeafe" aria-label="藍色背景"></button>
-      <button class="swatch" data-bg="#dcfce7" style="background:#dcfce7" aria-label="綠色背景"></button>
-      <button class="swatch" data-bg="#fce7f3" style="background:#fce7f3" aria-label="粉色背景"></button>
-      <button class="swatch" data-bg="#374151" style="background:#374151" aria-label="深色背景"></button>
-    </div>
-    <button class="ghost" id="newBoardBtn" type="button">＋ 建立新牆</button>
-    <button class="share" id="shareBtn" type="button">分享</button>
+    <button class="ghost" id="slidesBtn" type="button">▶ 簡報</button>
+    <button class="ghost" id="appearanceBtn" type="button">🎨 外觀</button>
   </div>
 </header>
+
+  <div id="loginHint" hidden style="max-width:900px;margin:0 auto 14px;background:#fef3c7;color:#92400e;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.55">⚠️ 登入沒有完成。你現在似乎是從 App 裡面打開這個頁面，Google 登入在 App 內建瀏覽器裡會被擋下。<br>請複製這個頁面的網址，改用 <b>Safari</b> 或 <b>Chrome</b> 開啟後再登入。<br><button id="copyUrlBtn" type="button" style="margin-top:8px;background:#92400e;color:#fff">複製本頁網址</button> <button id="loginHintOk" type="button" class="ghost" style="margin-top:8px">知道了</button></div>
 
 <main id="boardMain">
   <div class="hero" id="hero">
     <div class="mode" id="modeNote">載入中…</div>
-    <h1 id="boardTitle">簡易 Digipad</h1>
-    <div class="desc">按右下角「＋ 張貼」，或在牆上點兩下，就能張貼</div>
+    <div class="herorow">
+      <h1 id="boardTitle">YRES Teacher Wall</h1>
+      <span class="spacer"></span>
+      <button class="share" id="shareBtn" type="button">分享</button>
+      <div class="morewrap">
+        <button class="ghost" id="moreBtn" type="button">⋯ 更多</button>
+        <div class="menu" id="moreMenu" hidden>
+          <button id="menuRename" type="button">✎ 修改牆名</button>
+          <button id="menuAppearance" type="button">🎨 外觀設定</button>
+          <button id="menuCommentLogin" type="button">💬 留言需登入 Google</button>
+          <button id="menuDelete" type="button" class="danger">🗑 刪除這面牆</button>
+        </div>
+      </div>
+    </div>
+    <div class="desc" id="boardDesc">按右下角「＋ 張貼」，或在牆上點兩下，就能張貼</div>
+    <button id="claimBtn" type="button" hidden style="margin-top:10px;background:#facc15;color:#1f2937;font-weight:700">認領這面牆（成為牆主）</button>
+    <div class="mode" id="ownerNote" style="margin-top:6px"></div>
   </div>
-  <div class="hint">小提示：在牆面空白處點兩下也能新增貼文 · 格式可以隨時切換，內容不會不見</div>
+  <div class="hint" id="hintBar">小提示：在牆面空白處點兩下也能新增貼文 · 格式可以隨時切換，內容不會不見 <button class="iconbtn" id="hintClose" type="button" aria-label="關閉提示">✕</button></div>
+  <div id="spotBanner" hidden style="max-width:900px;margin:0 auto 14px;text-align:center;background:#111827;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer">📽 老師正在進行簡報聚光燈，點這裡跟隨 →</div>
   <div id="board"></div>
 </main>
 
+<main id="homeMain" hidden>
+  <div class="homewrap">
+    <div id="homeIntro">
+      <h1 class="hometitle">YRES Teacher Wall</h1>
+      <p class="homelead">Padlet 風格的課堂共作牆 — 老師建一面牆、把連結給學生，學生<b>免登入</b>就能貼文、貼圖、貼影片。</p>
+      <div class="homecta">
+        <button id="homeLoginBtn" type="button">以 Google 登入</button>
+        <a class="homedemo" href="?board=demo">先看看示範牆 →</a>
+      </div>
+      <div class="featuregrid">
+        <div class="feature"><b>📋 貼上即貼</b><span>按「＋ 張貼」後直接 Ctrl+V 貼上圖片或連結就能發布，幾乎不用打字，也能拖放檔案（存到老師的 Google Drive）。</span></div>
+        <div class="feature"><b>🧱 五種版面</b><span>牆面、欄位分區、網格、串流、自由形式，隨時切換，內容不會不見。</span></div>
+        <div class="feature"><b>📽 簡報＋聚光燈</b><span>一鍵把牆面變成全螢幕簡報；老師翻頁，學生的畫面自動同步跟隨。</span></div>
+        <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
+        <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
+      </div>
+      <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
+    </div>
+    <div id="homeBoards" hidden>
+      <h1 class="hometitle">我的牆面</h1>
+      <p class="homelead" id="homeBoardsLead">你建立或認領的牆都在這裡，點一張卡片就能開啟。</p>
+      <div class="boardgrid" id="boardGrid"></div>
+    </div>
+  </div>
+</main>
+
 <button id="fab" type="button" title="新增貼文" aria-label="新增貼文">＋ 張貼</button>
+<nav id="mobileNav" aria-label="手機導覽">
+  <a href="./">🏠<span>首頁</span></a>
+  <button id="mSearch" type="button">🔍<span>搜尋</span></button>
+  <button id="mPost" class="mpost" type="button">＋<span>張貼</span></button>
+  <button id="mBoards" type="button">🗂<span>我的牆面</span></button>
+</nav>
 
 <div class="overlay" id="overlay">
   <div class="composer" role="dialog" aria-modal="true" aria-label="新增貼文">
@@ -194,50 +396,139 @@
   </div>
 </div>
 
+<div id="drawerScrim" hidden></div>
+<aside id="drawer" hidden aria-label="外觀設定">
+  <div class="drawerhead"><b>外觀設定</b><button id="drawerClose" class="xbtn" type="button" aria-label="關閉">✕</button></div>
+  <h4>背景色彩</h4>
+  <div class="swatches" title="牆面背景">
+    <button class="swatch" data-bg="#5e8f8c" style="background:#5e8f8c" aria-label="藍綠色背景"></button>
+    <button class="swatch" data-bg="#e8e2d5" style="background:#e8e2d5" aria-label="米色背景"></button>
+    <button class="swatch" data-bg="#dbeafe" style="background:#dbeafe" aria-label="藍色背景"></button>
+    <button class="swatch" data-bg="#dcfce7" style="background:#dcfce7" aria-label="綠色背景"></button>
+    <button class="swatch" data-bg="#fce7f3" style="background:#fce7f3" aria-label="粉色背景"></button>
+    <button class="swatch" data-bg="#374151" style="background:#374151" aria-label="深色背景"></button>
+  </div>
+  <h4>牆面版型</h4>
+  <div class="fmtbtns" id="fmtBtns">
+    <button data-fmt="wall" type="button">牆面 Wall</button>
+    <button data-fmt="shelf" type="button">欄位 Shelf</button>
+    <button data-fmt="grid" type="button">網格 Grid</button>
+    <button data-fmt="stream" type="button">串流 Stream</button>
+    <button data-fmt="freeform" type="button">自由形式</button>
+  </div>
+  <h4>文字大小</h4>
+  <div class="fmtbtns" id="textBtns">
+    <button data-size="std" type="button">標準</button>
+    <button data-size="big" type="button">放大</button>
+  </div>
+</aside>
+
+<div class="preview" id="cardPreview">
+  <div class="preview-stage" id="previewStage"></div>
+  <div class="preview-bar"><span>簡報模式預覽 · 點圖片可隱藏說明</span><button class="sbtn" id="previewClose" type="button">✕ 關閉</button></div>
+</div>
+
+<div class="slides" id="slides">
+  <div id="ambBg"></div>
+  <button class="edge left" id="edgePrev" type="button" aria-label="上一張">‹</button>
+  <button class="edge right" id="edgeNext" type="button" aria-label="下一張">›</button>
+  <div class="slides-top chrome">
+    <b id="slideCounter">0 / 0</b>
+    <span id="spotBadge" class="spotbadge" hidden>🔴 聚光燈同步中</span>
+    <span class="spacer"></span>
+    <button class="sbtn" id="qrBtn" type="button">QR 碼</button>
+    <button class="sbtn" id="pdfBtn" type="button">匯出 PDF</button>
+    <button class="sbtn" id="spotBtn" type="button" hidden>📽 聚光燈</button>
+    <button class="sbtn" id="slidesClose" type="button">✕ 結束</button>
+  </div>
+  <div class="slide-stage" id="slideStage"></div>
+  <div class="qrpanel" id="qrPanel" hidden>
+    <img id="qrImg" alt="這張投影片的 QR 碼" width="200" height="200">
+    <div>掃描直接開啟這張投影片</div>
+  </div>
+  <div class="slides-nav chrome">
+    <button class="sbtn navbtn" id="prevSlide" type="button">←</button>
+    <button class="sbtn" id="playBtn" type="button">▶ 自動播放</button>
+    <select id="playSec" title="自動播放間隔">
+      <option value="3">3 秒</option>
+      <option value="5" selected>5 秒</option>
+      <option value="10">10 秒</option>
+    </select>
+    <label class="loopchk"><input type="checkbox" id="loopChk" checked> 循環</label>
+    <button class="sbtn navbtn" id="nextSlide" type="button">→</button>
+  </div>
+  <div class="filmstrip chrome" id="filmstrip"></div>
+</div>
+
+<div class="overlay" id="boardsOverlay">
+  <div class="composer" role="dialog" aria-modal="true" aria-label="我的牆面">
+    <div class="chead">
+      <b style="font-size:17px">我的牆面</b>
+      <span class="spacer"></span>
+      <button class="xbtn" id="boardsCloseBtn" type="button" title="關閉">✕</button>
+    </div>
+    <div id="myBoardsList" style="margin-top:10px;font-size:15px;line-height:1.6">載入中…</div>
+    <div class="attachnote">這裡只會列出你以目前 Google 帳號建立（或認領）的牆面。學生不需要登入，點牆面連結就能貼文。</div>
+  </div>
+</div>
+
 <script src="firebase-config.js"></script>
 <script src="drive-config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, setDoc, updateDoc, deleteDoc, arrayUnion, increment } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, increment, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 const cfg = window.FIREBASE_CONFIG || {};
 const useFirebase = cfg.apiKey && cfg.apiKey !== "YOUR_API_KEY";
 const params = new URLSearchParams(location.search);
 const boardId = params.get("board") || "demo";
 const $ = id => document.getElementById(id);
+const DARK_BGS = ["#5e8f8c", "#374151"];
 const boardEl = $("board");
-let posts = [], format = localStorage.getItem("fmt-" + boardId) || "shelf", sortDir = "desc", keyword = "", pickedColor = "#ffffff", boardSections = [];
+const isHome = !params.get("board");
+if (isHome) { document.body.classList.add("home"); $("boardMain").style.display = "none"; $("homeMain").hidden = false; $("fab").style.display = "none"; }
+let posts = [], format = localStorage.getItem("fmt-" + boardId) || "shelf", sortDir = "desc", keyword = "", pickedColor = "#ffffff", boardSections = [], boardCommentsLogin = false;
 $("formatSel").value = format;
 
-$("modeNote").textContent = useFirebase ? `Firebase 即時模式 · 牆：${boardId}` : "本機示範模式（資料只存這台裝置）· 牆：" + boardId;
+$("modeNote").textContent = useFirebase ? `牆面代碼：${boardId}` : "本機示範模式（資料只存這台裝置）· 牆面代碼：" + boardId;
+$("statusDot").classList.toggle("live", useFirebase);
+$("statusDot").title = useFirebase ? "Firebase 即時同步中" : "本機模式";
 
 /* ---------- data layer ---------- */
-let db = null, postsCol = null;
+let db = null, postsCol = null, auth = null, currentUser = null, boardOwner = "", boardOwnerName = "", presentState = null;
+const isOwner = ()=> !!currentUser && !!boardOwner && currentUser.uid === boardOwner;
+const canManage = ()=> !boardOwner || isOwner();
 if (useFirebase) {
-  const app = initializeApp(cfg); db = getFirestore(app);
+  const app = initializeApp(cfg); db = getFirestore(app); auth = getAuth(app);
   postsCol = collection(db, "boards", boardId, "posts");
-  const b = await getDoc(doc(db, "boards", boardId));
-  if (b.exists()) { if (b.data().title) $("boardTitle").textContent = b.data().title; if (b.data().background) applyBg(b.data().background); if (Array.isArray(b.data().sections)) boardSections = b.data().sections; }
-  onSnapshot(query(postsCol, orderBy("createdAt", "desc")), snap => { posts = snap.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().createdAt?.toDate ? d.data().createdAt.toDate().getTime() : Date.now() })); render(); });
+  if (!isHome) {
+    onSnapshot(doc(db, "boards", boardId), snap => { if (snap.exists()) { const d = snap.data(); if (d.title) $("boardTitle").textContent = d.title; $("boardDesc").textContent = d.desc || DEFAULT_DESC; if (d.background) applyBg(d.background); if (Array.isArray(d.sections)) boardSections = d.sections; boardCommentsLogin = d.commentsRequireLogin === true; boardOwner = d.ownerUid || ""; boardOwnerName = d.ownerName || ""; presentState = d.present || null; updateOwnerUI(); updateSpotlightUI(); render(); } });
+    onSnapshot(query(postsCol, orderBy("createdAt", "desc")), snap => { posts = snap.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().createdAt?.toDate ? d.data().createdAt.toDate().getTime() : Date.now() })); render(); if (slidesOpen) rebuildSlides(); maybeOpenSlideFromUrl(); });
+  }
+  onAuthStateChanged(auth, u => { if (u) sessionStorage.removeItem("loginTry"); currentUser = u; updateAuthUI(); updateOwnerUI(); updateSpotlightUI(); render(); renderHome(); });
+  getRedirectResult(auth).then(res => { if (!res && sessionStorage.getItem("loginTry")) { sessionStorage.removeItem("loginTry"); showLoginHint(); } }).catch(e => { sessionStorage.removeItem("loginTry"); if (e) alert("登入失敗：" + (e.message || e)); });
 } else {
-  const t = localStorage.getItem("board-title-" + boardId); if (t) $("boardTitle").textContent = t;
-  const bg = localStorage.getItem("bg-" + boardId); if (bg) applyBg(bg);
-  boardSections = JSON.parse(localStorage.getItem("sections-" + boardId) || "[]");
-  posts = loadLocal(); render();
+  if (!isHome) {
+    const t = localStorage.getItem("board-title-" + boardId); if (t) $("boardTitle").textContent = t;
+    const bd = localStorage.getItem("board-desc-" + boardId); if (bd) $("boardDesc").textContent = bd;
+    const bg = localStorage.getItem("bg-" + boardId); if (bg) applyBg(bg);
+    boardSections = JSON.parse(localStorage.getItem("sections-" + boardId) || "[]");
+    posts = loadLocal(); render();
+  }
 }
 function loadLocal(){ return JSON.parse(localStorage.getItem("posts2-" + boardId) || "[]"); }
 function saveLocal(){ localStorage.setItem("posts2-" + boardId, JSON.stringify(posts)); }
 async function dbAdd(post){ if (useFirebase) await addDoc(postsCol, { ...post, createdAt: serverTimestamp() }); else { post.id = Math.random().toString(36).slice(2,10); post.ts = Date.now(); posts.unshift(post); saveLocal(); render(); } }
 async function dbUpdate(id, data){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), data); else { const p = posts.find(x=>x.id===id); Object.assign(p, data); saveLocal(); render(); } }
-async function dbDelete(id){ if (confirm("確定要刪除這則貼文嗎？")) { if (useFirebase) await deleteDoc(doc(db, "boards", boardId, "posts", id)); else { posts = posts.filter(x=>x.id!==id); saveLocal(); render(); } } }
+async function dbDelete(id){ if (!canManage()) return alert("只有牆主可以刪除貼文"); if (confirm("確定要刪除這則貼文嗎？")) { if (useFirebase) await deleteDoc(doc(db, "boards", boardId, "posts", id)); else { posts = posts.filter(x=>x.id!==id); saveLocal(); render(); } } }
 async function dbLike(id){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { likes: increment(1) }); else { const p = posts.find(x=>x.id===id); p.likes = (p.likes||0)+1; saveLocal(); render(); } }
 async function dbComment(id, c){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { comments: arrayUnion(c) }); else { const p = posts.find(x=>x.id===id); (p.comments ||= []).push(c); saveLocal(); render(); } }
 
 /* ---------- helpers ---------- */
 const esc = s => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
-const DARK_BGS = ["#5e8f8c", "#374151"];
 function applyBg(color){ document.body.style.background = color; $("hero").classList.toggle("dark", !DARK_BGS.includes(color)); }
-const ytId = u => { const m = (u||"").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/); return m ? m[1] : null; };
+const ytId = u => { const s = (u||"").trim(); const m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([\w-]{6,})/); if (m) return m[1]; return /^[\w-]{11}$/.test(s) ? s : null; };
 function relTime(ts){ if(!ts) return ""; const s=(Date.now()-ts)/1000; if(s<60) return "剛剛"; if(s<3600) return Math.floor(s/60)+" 分鐘前"; if(s<86400) return Math.floor(s/3600)+" 小時前"; return Math.floor(s/86400)+" 天前"; }
 function mediaHTML(p){
   const id = ytId(p.youtube || "");
@@ -250,14 +541,18 @@ function mediaHTML(p){
 }
 function domainOf(u){ try { return new URL(u).hostname.replace(/^www\./,""); } catch { return ""; } }
 function cardHTML(p){
-  const comments = (p.comments||[]).map(c=>`<p class="c"><b>${esc(c.author||"匿名")}</b>${esc(c.text||"")}</p>`).join("");
+  const comments = (p.comments||[]).map(c=>`<p class="c"><b>${esc(c.author||"匿名")}</b>${esc(c.text||"")}${c.device?`<span class="dev">${esc(c.device)}</span>`:""}</p>`).join("");
+  const commentBox = (currentUser || !useFirebase || !boardCommentsLogin)
+    ? `<form class="cform"><input name="ctext" placeholder="${currentUser ? "以 " + esc(currentUser.displayName || currentUser.email || "你") + " 的身分留言…" : "寫留言…"}" maxlength="300"><button type="submit">送出</button></form>`
+    : `<p class="c" style="color:var(--muted)">留言需要登入 Google 帳號，<a href="#" class="loginToComment">點這裡登入</a>後即可留言。</p>`;
   const hasMedia = ytId(p.youtube||"") || p.imageUrl || p.audio || (p.driveId && (p.fileMime==="application/pdf" || (p.fileMime||"").startsWith("video/")));
   return `<article class="card" data-id="${p.id}" style="background:${esc(p.color||"#ffffff")}">
     <div class="cardhead">
+      ${canManage() && format==="shelf" ? `<span class="grip" title="拖曳移動卡片">⠿</span>` : ""}
       <span class="avatar">${esc((p.author||"匿").trim().slice(0,1))}</span>
       <span class="who"><b>${esc(p.author||"匿名")}</b><br>${relTime(p.ts)}</span>
       <span class="spacer"></span>
-      <button class="iconbtn act-del" type="button" title="刪除貼文">⋮</button>
+      ${canManage() ? `<button class="iconbtn act-edit" type="button" title="編輯貼文">✎</button><button class="iconbtn act-del" type="button" title="刪除貼文">⋮</button>` : ""}
     </div>
     <div class="body">
       ${p.title?`<h3>${esc(p.title)}</h3>`:""}
@@ -276,7 +571,7 @@ function cardHTML(p){
     </footer>
     <div class="comments" hidden>
       ${comments || "<p class='c'>還沒有留言</p>"}
-      <form class="cform"><input name="ctext" placeholder="寫留言…" maxlength="300"><button type="submit">送出</button></form>
+      ${commentBox}
     </div>
     <div style="border-top:1px solid rgba(0,0,0,.08);padding:9px 16px 12px">
       <button class="iconbtn act-comment2" type="button" style="padding:0">＋ 新增留言</button>
@@ -293,11 +588,15 @@ function bindCards(root){
   root.querySelectorAll(".card").forEach(card=>{
     const id = card.dataset.id;
     card.querySelector(".act-like").onclick = ()=>dbLike(id);
-    card.querySelector(".act-del").onclick = ()=>dbDelete(id);
+    const del = card.querySelector(".act-del"); if (del) del.onclick = ()=>dbDelete(id);
+    const ed = card.querySelector(".act-edit"); if (ed) ed.onclick = ()=>{ const p = posts.find(x=>x.id===id); if (p) openEditComposer(p); };
     const box = card.querySelector(".comments");
     card.querySelector(".act-comment").onclick = ()=>{ box.hidden = !box.hidden; };
-    const c2 = card.querySelector(".act-comment2"); if (c2) c2.onclick = ()=>{ box.hidden = false; box.querySelector("input")?.focus(); };
-    card.querySelector(".cform").onsubmit = e=>{ e.preventDefault(); const t = e.target.ctext.value.trim(); if(!t) return; dbComment(id, { author: ($("fAuthor").value || localStorage.getItem("author") || "匿名"), text: t }); };
+    const c2 = card.querySelector(".act-comment2"); if (c2) c2.onclick = ()=>{ box.hidden = false; if (currentUser) box.querySelector("input")?.focus(); else doLogin(); };
+    const cf = card.querySelector(".cform");
+    if (cf) cf.onsubmit = e=>{ e.preventDefault(); const t = e.target.ctext.value.trim(); if(!t) return; if (!useFirebase) { dbComment(id, { author: ($("fAuthor").value || localStorage.getItem("author") || "匿名"), text: t }); return; } if (boardCommentsLogin && !currentUser) { doLogin(); return; } dbComment(id, { author: currentUser ? (currentUser.displayName || currentUser.email || "已登入使用者") : ($("fAuthor").value || localStorage.getItem("author") || "匿名"), uid: currentUser?.uid || "", device: deviceLabel(), text: t }); };
+    const lc = card.querySelector(".loginToComment");
+    if (lc) lc.onclick = e=>{ e.preventDefault(); doLogin(); };
   });
 }
 function render(){
@@ -306,10 +605,14 @@ function render(){
   if (!list.length && !(format==="shelf" && boardSections.length)) { boardEl.className=""; boardEl.innerHTML = `<div class="empty">還沒有貼文。<br>按右下角的「＋ 張貼」，或在牆上點兩下，貼上第一張吧！</div>`; return; }
   if (format === "shelf") {
     const sections = [...new Set([...boardSections, ...list.map(p=>p.section||"未分類")])];
+    const colCards = s => list.filter(p=>(p.section||"未分類")===s).sort((a,b)=>{ const ao=a.order, bo=b.order; if (ao==null && bo==null) return 0; if (ao==null) return -1; if (bo==null) return 1; return ao-bo; });
     boardEl.className = "shelf";
-    boardEl.innerHTML = sections.map(s=>`<div class="column"><h2>${esc(s)}</h2><button class="addinsection" type="button" data-section="${esc(s)}">＋</button>${list.filter(p=>(p.section||"未分類")===s).map(cardHTML).join("")}</div>`).join("") + `<button class="addsection" id="addSectionBtn" type="button">＋ 新增區段</button>`;
+    boardEl.innerHTML = sections.map((s,idx)=>`<div class="column" data-sec="${esc(s)}"><h2><span class="secname" ${canManage() ? `data-sec="${esc(s)}" title="點擊修改區段名稱" style="cursor:pointer"` : ""}>${esc(s)}</span>${canManage() ? `<button class="sec-edit" type="button" data-sec="${esc(s)}" data-dir="-1" title="區段左移" ${idx===0?"disabled style='opacity:.35'":""}>◀</button><button class="sec-edit" type="button" data-sec="${esc(s)}" data-dir="1" title="區段右移" ${idx===sections.length-1?"disabled style='opacity:.35'":""}>▶</button><button class="sec-edit" type="button" data-sec="${esc(s)}" title="修改區段名稱">✎</button>` : ""}</h2><button class="addinsection" type="button" data-section="${esc(s)}">＋</button>${colCards(s).map(cardHTML).join("")}</div>`).join("") + (canManage() ? `<button class="addsection" id="addSectionBtn" type="button">＋ 新增區段</button>` : "");
     boardEl.querySelectorAll(".addinsection").forEach(b=> b.onclick = ()=>{ openComposer(b.dataset.section === "未分類" ? "" : b.dataset.section); });
-    $("addSectionBtn").onclick = async ()=>{
+    boardEl.querySelectorAll(".sec-edit:not([data-dir]),.secname[data-sec]").forEach(b=> b.onclick = ()=> renameSection(b.dataset.sec));
+    boardEl.querySelectorAll(".sec-edit[data-dir]").forEach(b=> b.onclick = ()=> moveSection(b.dataset.sec, Number(b.dataset.dir)));
+    bindGrips();
+    const asb = $("addSectionBtn"); if (asb) asb.onclick = async ()=>{
       const name = prompt("新區段的名稱？（例如：五甲、作品、心得）"); if (!name || !name.trim()) return;
       boardSections = [...new Set([...boardSections, name.trim()])];
       if (useFirebase) await setDoc(doc(db,"boards",boardId), { sections: boardSections }, { merge:true }); else localStorage.setItem("sections-" + boardId, JSON.stringify(boardSections));
@@ -343,18 +646,279 @@ $("formatSel").onchange = e=>{ format = e.target.value; localStorage.setItem("fm
 $("sortSel").onchange = e=>{ sortDir = e.target.value; render(); };
 $("search").oninput = e=>{ keyword = e.target.value.trim().toLowerCase(); render(); };
 $("shareBtn").onclick = async ()=>{ try { await navigator.clipboard.writeText(location.href); $("shareBtn").textContent = "連結已複製 ✓"; setTimeout(()=>$("shareBtn").textContent="分享", 1800); } catch { prompt("複製這個連結分享：", location.href); } };
-document.querySelectorAll(".swatch").forEach(b=> b.onclick = async ()=>{ applyBg(b.dataset.bg); if (useFirebase) await setDoc(doc(db,"boards",boardId), { background: b.dataset.bg }, { merge:true }); else localStorage.setItem("bg-" + boardId, b.dataset.bg); });
-$("newBoardBtn").onclick = async ()=>{
+
+/* ---------- Phase 1: layered UI (search toggle, more menu, appearance drawer, hint) ---------- */
+$("searchToggle").onclick = ()=>{ const s = $("search"); s.hidden = !s.hidden; if (!s.hidden) s.focus(); else { s.value = ""; keyword = ""; render(); } };
+$("boardTitle").onclick = ()=>{ if (!isHome && canManage()) renameBoard(); };
+$("boardDesc").onclick = ()=>{ if (!isHome && canManage()) editBoardDesc(); };
+const moreMenu = $("moreMenu");
+$("moreBtn").onclick = e=>{ e.stopPropagation(); moreMenu.hidden = !moreMenu.hidden; };
+document.addEventListener("click", e=>{ if (!moreMenu.hidden && !e.target.closest(".morewrap")) moreMenu.hidden = true; });
+$("menuRename").onclick = ()=>{ moreMenu.hidden = true; renameBoard(); };
+$("menuCommentLogin").onclick = async ()=>{ moreMenu.hidden = true; if (!canManage()) return; const next = !boardCommentsLogin; if (useFirebase) await setDoc(doc(db,"boards",boardId), { commentsRequireLogin: next }, { merge:true }); boardCommentsLogin = next; render(); alert(next ? "已開啟：留言需要登入 Google 帳號，留言會顯示帳號名稱。" : "已關閉：任何人免登入也可以留言。"); };
+$("menuDelete").onclick = async ()=>{
+  moreMenu.hidden = true;
+  if (useFirebase && !canManage()) return alert("只有牆主可以刪除這面牆");
+  if (!confirm("確定要刪除這面牆和裡面所有貼文嗎？此動作無法復原。")) return;
+  if (useFirebase) await deleteBoardCascade(boardId);
+  else { localStorage.removeItem("posts2-" + boardId); localStorage.removeItem("board-title-" + boardId); localStorage.removeItem("sections-" + boardId); localStorage.removeItem("bg-" + boardId); }
+  location.href = "./";
+};
+function syncFmtBtns(){ document.querySelectorAll("#fmtBtns button").forEach(b => b.classList.toggle("on", b.dataset.fmt === format)); }
+function openDrawer(){ $("drawer").hidden = false; $("drawerScrim").hidden = false; syncFmtBtns(); }
+function closeDrawer(){ $("drawer").hidden = true; $("drawerScrim").hidden = true; }
+$("appearanceBtn").onclick = openDrawer;
+$("menuAppearance").onclick = ()=>{ moreMenu.hidden = true; openDrawer(); };
+$("drawerClose").onclick = closeDrawer;
+$("drawerScrim").onclick = closeDrawer;
+document.querySelectorAll("#fmtBtns button").forEach(b => b.onclick = ()=>{ $("formatSel").value = b.dataset.fmt; $("formatSel").dispatchEvent(new Event("change")); syncFmtBtns(); });
+if (localStorage.getItem("hintClosed") === "1") $("hintBar").style.display = "none";
+$("hintClose").onclick = ()=>{ $("hintBar").style.display = "none"; localStorage.setItem("hintClosed", "1"); };
+
+/* ---------- Phase 2: text size + mobile nav ---------- */
+function applyTextSize(){ const big = localStorage.getItem("textSize") === "big"; document.body.classList.toggle("bigtext", big); document.querySelectorAll("#textBtns button").forEach(b => b.classList.toggle("on", (b.dataset.size === "big") === big)); }
+document.querySelectorAll("#textBtns button").forEach(b => b.onclick = ()=>{ localStorage.setItem("textSize", b.dataset.size); applyTextSize(); });
+applyTextSize();
+$("mPost").onclick = ()=> $("fab").click();
+$("mSearch").onclick = ()=>{ window.scrollTo({ top: 0, behavior: "smooth" }); if ($("search").hidden) $("searchToggle").click(); else $("search").focus(); };
+$("mBoards").onclick = ()=>{ const b = $("myBoardsBtn"); if (b) b.click(); else { const l = $("loginBtn"); if (l) l.click(); } };
+document.querySelectorAll(".swatch").forEach(b=> b.onclick = async ()=>{ if (!canManage()) return alert("只有牆主可以更改牆面背景"); applyBg(b.dataset.bg); if (useFirebase) await setDoc(doc(db,"boards",boardId), { background: b.dataset.bg }, { merge:true }); else localStorage.setItem("bg-" + boardId, b.dataset.bg); });
+async function createNewBoard(){
   const t = prompt("新牆的標題？", "我的課堂牆"); if(!t) return;
   const id = Math.random().toString(36).slice(2,9);
-  if (useFirebase) await setDoc(doc(db,"boards",id), { title:t });
+  if (useFirebase) await setDoc(doc(db,"boards",id), { title:t, ownerUid: currentUser?.uid || "", ownerName: currentUser?.displayName || "" });
   else localStorage.setItem("board-title-" + id, t);
   location.search = "?board=" + id;
+}
+
+/* ---------- Google 登入 / 我的牆面 / 牆主 ---------- */
+function updateAuthUI(){
+  const area = $("authArea"); if (!area) return;
+  if (!useFirebase) { area.innerHTML = ""; return; }
+  if (currentUser) {
+    area.innerHTML = `<span style="display:inline-flex;gap:8px;align-items:center"><img src="${esc(currentUser.photoURL || "")}" alt="" style="width:28px;height:28px;border-radius:50%" onerror="this.style.display='none'"><b style="font-size:14px">${esc(currentUser.displayName || currentUser.email || "已登入")}</b><button class="ghost" id="myBoardsBtn" type="button">我的牆面</button><button class="ghost" id="logoutBtn" type="button">登出</button></span>`;
+    $("myBoardsBtn").onclick = openMyBoards;
+    $("logoutBtn").onclick = ()=> signOut(auth);
+  } else {
+    area.innerHTML = `<button class="ghost" id="loginBtn" type="button">以 Google 登入</button>`;
+    $("loginBtn").onclick = doLogin;
+  }
+}
+function isEmbeddedBrowser(){
+  const ua = navigator.userAgent || "";
+  if (/Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(ua)) return true;
+  if (/(iPhone|iPad|iPod)/i.test(ua) && !/Safari\//i.test(ua)) return true;
+  return false;
+}
+// 留言用的裝置標示（瀏覽器不提供裝置自訂名稱，只能辨識裝置類型與瀏覽器）
+function deviceLabel(){
+  const ua = navigator.userAgent || "";
+  let dev = "電腦";
+  if (/iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) dev = "iPad";
+  else if (/iPhone|iPod/i.test(ua)) dev = "iPhone";
+  else if (/Android/i.test(ua)) dev = /Mobile/i.test(ua) ? "Android 手機" : "Android 平板";
+  else if (/Macintosh|Mac OS/i.test(ua)) dev = "Mac";
+  else if (/Windows/i.test(ua)) dev = "Windows 電腦";
+  let br = "";
+  if (/Line\//i.test(ua)) br = "LINE";
+  else if (/FBAN|FBAV/i.test(ua)) br = "Facebook";
+  else if (/Instagram/i.test(ua)) br = "Instagram";
+  else if (/Edg\//i.test(ua)) br = "Edge";
+  else if (/Chrome\//i.test(ua)) br = "Chrome";
+  else if (/Safari\//i.test(ua)) br = "Safari";
+  else if (/Firefox\//i.test(ua)) br = "Firefox";
+  return br ? dev + " · " + br : dev;
+}
+function showLoginHint(){ const h = $("loginHint"); if (h) h.hidden = false; }
+$("copyUrlBtn").onclick = async ()=>{ try { await navigator.clipboard.writeText(location.href); $("copyUrlBtn").textContent = "已複製 ✓"; } catch (_) { prompt("複製這個網址，改用 Safari 開啟：", location.href); } };
+$("loginHintOk").onclick = ()=>{ $("loginHint").hidden = true; };
+async function doLogin(){
+  if (isEmbeddedBrowser()) { showLoginHint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const provider = new GoogleAuthProvider();
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  try {
+    if (isMobile) { sessionStorage.setItem("loginTry", "1"); await signInWithRedirect(auth, provider); return; }
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    if (["auth/popup-blocked", "auth/cancelled-popup-request", "auth/operation-not-supported-in-this-environment", "auth/internal-error"].includes(e.code)) {
+      try { sessionStorage.setItem("loginTry", "1"); await signInWithRedirect(auth, provider); return; } catch (_) {}
+    }
+    alert("登入失敗：" + (e.message || e) + "\n請確認 Firebase Console 已啟用 Google 登入供應商。");
+  }
+}
+function updateOwnerUI(){
+  const claim = $("claimBtn"), note = $("ownerNote");
+  if (!useFirebase) { claim.hidden = true; $("menuRename").hidden = false; $("menuDelete").hidden = false; $("boardTitle").classList.add("mgr"); $("boardDesc").classList.add("mgr"); $("boardDesc").title = "點擊修改牆面說明"; document.body.classList.remove("student"); note.textContent = ""; return; }
+  document.body.classList.toggle("student", !!(boardOwner && !isOwner()));
+  claim.hidden = !(currentUser && !boardOwner);
+  $("menuRename").hidden = !canManage(); $("menuDelete").hidden = !canManage();
+  const mcl = $("menuCommentLogin"); mcl.hidden = !canManage();
+  mcl.textContent = boardCommentsLogin ? "💬 留言需登入 Google ✓（點按改為免登入）" : "💬 留言需登入 Google（目前免登入，點按開啟）";
+  $("boardTitle").classList.toggle("mgr", canManage());
+  $("boardTitle").title = canManage() ? "點擊修改牆名" : "";
+  $("boardDesc").classList.toggle("mgr", canManage());
+  $("boardDesc").title = canManage() ? "點擊修改牆面說明" : "";
+  note.textContent = boardOwner ? (isOwner() ? "你是這面牆的牆主，可以刪除貼文與管理牆面。" : `牆主：${boardOwnerName || "老師"}（只有牆主可以刪除貼文與管理牆面）`) : "這面牆還沒有牆主" + (currentUser ? "，可以按上方按鈕認領。" : "，登入後可以認領。");
+}
+async function renameBoard(){
+  if (useFirebase && !canManage()) return alert("只有牆主可以修改牆名");
+  const cur = $("boardTitle").textContent.trim();
+  const t = prompt("新的牆面名稱？", cur); if (!t || !t.trim() || t.trim() === cur) return;
+  const title = t.trim();
+  if (useFirebase) await setDoc(doc(db,"boards",boardId), { title }, { merge:true });
+  else localStorage.setItem("board-title-" + boardId, title);
+  $("boardTitle").textContent = title;
+}
+async function renameSection(oldName){
+  if (useFirebase && !canManage()) return alert("只有牆主可以修改區段名稱");
+  const t = prompt("新的區段名稱？", oldName); if (!t || !t.trim() || t.trim() === oldName) return;
+  const name = t.trim();
+  const existing = [...new Set([...boardSections, ...posts.map(p=>p.section||"未分類")])];
+  if (existing.includes(name)) return alert("已經有同名的區段了");
+  boardSections = boardSections.map(s => s === oldName ? name : s);
+  if (!boardSections.includes(name)) boardSections.push(name);
+  const affected = posts.filter(p => (p.section || "未分類") === oldName);
+  if (useFirebase) {
+    await setDoc(doc(db,"boards",boardId), { sections: boardSections }, { merge:true });
+    for (const p of affected) await updateDoc(doc(db, "boards", boardId, "posts", p.id), { section: name });
+  } else {
+    localStorage.setItem("sections-" + boardId, JSON.stringify(boardSections));
+    affected.forEach(p => p.section = name); saveLocal(); render();
+  }
+}
+async function moveSection(name, dir){
+  if (useFirebase && !canManage()) return;
+  const secs = [...new Set([...boardSections, ...posts.map(p=>p.section||"未分類")])];
+  const i = secs.indexOf(name), j = i + dir;
+  if (i < 0 || j < 0 || j >= secs.length) return;
+  [secs[i], secs[j]] = [secs[j], secs[i]];
+  boardSections = secs;
+  if (useFirebase) await setDoc(doc(db,"boards",boardId), { sections: boardSections }, { merge:true });
+  else { localStorage.setItem("sections-" + boardId, JSON.stringify(boardSections)); render(); }
+}
+async function commitColumns(cols){
+  const updates = [];
+  [...new Set(cols)].forEach(col=>{
+    if (!col) return;
+    const sec = col.dataset.sec;
+    [...col.querySelectorAll(".card")].forEach((el,i)=>{
+      const p = posts.find(x=>x.id===el.dataset.id); if (!p) return;
+      const order = i * 10, section = sec === "未分類" ? "" : sec;
+      if (p.order !== order || (p.section || "") !== section) updates.push({ p, order, section });
+    });
+  });
+  for (const u of updates) { u.p.order = u.order; u.p.section = u.section; if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", u.p.id), { order: u.order, section: u.section }); }
+  if (!useFirebase) saveLocal();
+  render();
+}
+function bindGrips(){
+  boardEl.querySelectorAll(".grip").forEach(g=>{
+    g.onpointerdown = e=>{
+      e.preventDefault();
+      const card = g.closest(".card"), srcCol = card.closest(".column");
+      const rect = card.getBoundingClientRect();
+      const ph = document.createElement("div"); ph.className = "dragph"; ph.style.height = rect.height + "px";
+      card.after(ph);
+      card.classList.add("dragging");
+      card.style.width = rect.width + "px"; card.style.left = rect.left + "px"; card.style.top = rect.top + "px";
+      const dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+      try { g.setPointerCapture(e.pointerId); } catch (_) {}
+      const move = ev=>{
+        card.style.left = (ev.clientX - dx) + "px"; card.style.top = (ev.clientY - dy) + "px";
+        const col = [...boardEl.querySelectorAll(".column")].find(c=>{ const r = c.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right; }) || srcCol;
+        const after = [...col.querySelectorAll(".card:not(.dragging)")].find(c=>{ const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+        if (after) col.insertBefore(ph, after); else col.appendChild(ph);
+      };
+      const up = async ()=>{
+        g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+        const targetCol = ph.closest(".column");
+        ph.replaceWith(card);
+        card.classList.remove("dragging"); card.style.width = card.style.left = card.style.top = "";
+        await commitColumns([srcCol, targetCol]);
+      };
+      g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    };
+  });
+}
+const DEFAULT_DESC = "按右下角「＋ 張貼」，或在牆上點兩下，就能張貼";
+async function editBoardDesc(){
+  if (useFirebase && !canManage()) return alert("只有牆主可以修改牆面說明");
+  const cur = $("boardDesc").textContent.trim();
+  const t = prompt("牆面說明（留空恢復預設提示）", cur === DEFAULT_DESC ? "" : cur);
+  if (t === null) return;
+  const desc = t.trim();
+  if (useFirebase) await setDoc(doc(db,"boards",boardId), { desc }, { merge:true });
+  else { localStorage.setItem("board-desc-" + boardId, desc); $("boardDesc").textContent = desc || DEFAULT_DESC; }
+}
+$("claimBtn").onclick = async ()=>{
+  if (!currentUser) return;
+  await setDoc(doc(db,"boards",boardId), { ownerUid: currentUser.uid, ownerName: currentUser.displayName || "" }, { merge:true });
+  boardOwner = currentUser.uid; boardOwnerName = currentUser.displayName || "";
+  updateOwnerUI(); render();
 };
+const boardsOverlay = $("boardsOverlay");
+$("boardsCloseBtn").onclick = ()=> boardsOverlay.classList.remove("open");
+boardsOverlay.addEventListener("click", e=>{ if (e.target === boardsOverlay) boardsOverlay.classList.remove("open"); });
+async function openMyBoards(){
+  boardsOverlay.classList.add("open");
+  const list = $("myBoardsList");
+  list.textContent = "載入中…";
+  try {
+    const snap = await getDocs(query(collection(db, "boards"), where("ownerUid", "==", currentUser.uid)));
+    if (snap.empty) { list.innerHTML = "你還沒有自己的牆面。<br>按上方「＋ 建立新牆」，新牆就會自動綁定你的帳號。"; return; }
+    list.innerHTML = snap.docs.map(d=>{ const t = d.data().title || d.id; return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07)"><a href="?board=${d.id}" style="flex:1;color:#0b57d0;text-decoration:none;font-weight:600">${esc(t)}</a><span style="color:var(--muted);font-size:12px">${esc(d.id)}</span><button class="ghost del-board" data-id="${d.id}" type="button">刪除</button></div>`; }).join("");
+    list.querySelectorAll(".del-board").forEach(b=> b.onclick = async ()=>{
+      if (!confirm("確定要刪除這面牆和裡面所有貼文嗎？此動作無法復原。")) return;
+      const bid = b.dataset.id;
+      const ps = await getDocs(collection(db, "boards", bid, "posts"));
+      for (const p of ps.docs) await deleteDoc(p.ref);
+      await deleteDoc(doc(db, "boards", bid));
+      if (bid === boardId) { location.search = "?board=demo"; return; }
+      openMyBoards();
+    });
+  } catch (e) { list.textContent = "讀取失敗：" + (e.message || e); }
+}
+updateAuthUI(); updateOwnerUI();
+
+/* ---------- 首頁：介紹 / 登入後我的牆面 ---------- */
+async function deleteBoardCascade(bid){
+  const ps = await getDocs(collection(db, "boards", bid, "posts"));
+  for (const p of ps.docs) await deleteDoc(p.ref);
+  await deleteDoc(doc(db, "boards", bid));
+}
+async function renderHome(){
+  if (!isHome) return;
+  const intro = $("homeIntro"), boards = $("homeBoards");
+  if (!useFirebase) { intro.hidden = false; boards.hidden = true; $("homeLoginBtn").style.display = "none"; return; }
+  if (!currentUser) { intro.hidden = false; boards.hidden = true; return; }
+  intro.hidden = true; boards.hidden = false;
+  $("homeBoardsLead").textContent = `${currentUser.displayName || "你"} 的牆面都在這裡，點一張卡片就能開啟。`;
+  const grid = $("boardGrid");
+  grid.innerHTML = "載入中…";
+  try {
+    const snap = await getDocs(query(collection(db, "boards"), where("ownerUid", "==", currentUser.uid)));
+    let cards = snap.docs.map(d => { const t = d.data().title || d.id; return `<div class="boardcard"><div class="t">${esc(t)}</div><div class="i">牆面代碼：${esc(d.id)}</div><div class="rowb"><a class="open" href="?board=${d.id}">開啟</a><button class="ghost rename-board" data-id="${d.id}" data-title="${esc(t)}" type="button">改名</button><button class="ghost del-board" data-id="${d.id}" type="button">刪除</button></div></div>`; }).join("");
+    if (snap.empty) cards = `<div class="boardcard" style="grid-column:1/-1">你還沒有自己的牆面。按下面建立第一面牆，它會自動綁定你的帳號。</div>` + cards;
+    grid.innerHTML = cards + `<div class="boardcard create" id="createCard">＋ 建立新牆</div>`;
+    $("createCard").onclick = () => createNewBoard();
+    grid.querySelectorAll(".rename-board").forEach(b => b.onclick = async () => {
+      const t = prompt("新的牆面名稱？", b.dataset.title); if (!t || !t.trim() || t.trim() === b.dataset.title) return;
+      await updateDoc(doc(db, "boards", b.dataset.id), { title: t.trim() });
+      renderHome();
+    });
+    grid.querySelectorAll(".del-board").forEach(b => b.onclick = async () => {
+      if (!confirm("確定要刪除這面牆和裡面所有貼文嗎？此動作無法復原。")) return;
+      await deleteBoardCascade(b.dataset.id);
+      renderHome();
+    });
+  } catch (e) { grid.textContent = "讀取失敗：" + (e.message || e); }
+}
+$("homeLoginBtn").onclick = () => { if (useFirebase && auth) doLogin(); };
+renderHome();
 
 /* ---------- composer (Padlet-style: one window, paste & post) ---------- */
 const overlay = $("overlay");
-let driveAttach = null, urlTool = "link";
+let driveAttach = null, urlTool = "link", editingId = null;
 const DEFAULT_STATUS = "新增 圖片、影片、音頻、連結，或 文件。也可以把檔案拖進這個框，或直接按 Ctrl+V 貼上圖片／連結。";
 function hasContent(){ return $("fTitle").value.trim() || $("fBody").value.trim() || $("fLink").value || $("fImage").value || $("fYoutube").value || $("fAudio").value || driveAttach; }
 function refreshPublish(){ $("publishBtn").disabled = !hasContent(); }
@@ -389,7 +953,19 @@ function attachUrl(raw){
   refreshPreview();
 }
 const openComposer = (section)=>{ overlay.classList.add("open"); $("fAuthor").value = localStorage.getItem("author") || ""; if (typeof section === "string") $("fSection").value = section; $("composerBoardName").textContent = $("boardTitle").textContent; refreshPublish(); setTimeout(()=>$("fTitle").focus(), 50); };
-const closeComposer = ()=> overlay.classList.remove("open");
+const closeComposer = ()=>{ overlay.classList.remove("open"); if (editingId) { editingId = null; $("publishBtn").textContent = "發布"; ["fSection","fTitle","fBody","fLink","fImage","fYoutube","fAudio","fFile"].forEach(id=>$(id).value=""); driveAttach = null; $("uploadStatus").textContent = DEFAULT_STATUS; refreshPreview(); } };
+function openEditComposer(p){
+  editingId = p.id;
+  $("fTitle").value = p.title || ""; $("fBody").value = p.body || "";
+  $("fSection").value = p.section || ""; $("fAuthor").value = p.author || "";
+  $("fLink").value = p.link || ""; $("fYoutube").value = p.youtube || ""; $("fAudio").value = p.audio || "";
+  if (p.driveId) { driveAttach = { id: p.driveId, name: p.fileName || "附件", mime: p.fileMime || "" }; $("fImage").value = (p.fileMime || "").startsWith("image/") ? (p.imageUrl || `https://drive.google.com/thumbnail?id=${p.driveId}&sz=w1200`) : ""; }
+  else { driveAttach = null; $("fImage").value = p.imageUrl || ""; }
+  pickedColor = p.color || "#ffffff"; $("fColorSel").value = pickedColor;
+  $("composerBoardName").textContent = $("boardTitle").textContent;
+  $("publishBtn").textContent = "儲存修改";
+  overlay.classList.add("open"); refreshPreview(); refreshPublish();
+}
 $("fab").onclick = ()=>openComposer();
 $("cancelBtn").onclick = closeComposer;
 overlay.addEventListener("click", e=>{ if(e.target===overlay) closeComposer(); });
@@ -430,8 +1006,9 @@ az.addEventListener("drop", e=>{ e.preventDefault(); az.classList.remove("drag")
 $("publishBtn").onclick = async ()=>{
   if (!hasContent()) return;
   const author = $("fAuthor").value.trim(); localStorage.setItem("author", author);
-  const post = { author, section: $("fSection").value.trim(), title: $("fTitle").value.trim(), body: $("fBody").value.trim(), link: $("fLink").value.trim(), imageUrl: $("fImage").value.trim(), youtube: $("fYoutube").value.trim(), audio: $("fAudio").value.trim(), color: pickedColor, likes: 0, comments: [], driveId: driveAttach?.id || "", fileName: driveAttach?.name || "", fileMime: driveAttach?.mime || "" };
-  await dbAdd(post);
+  const data = { author, section: $("fSection").value.trim(), title: $("fTitle").value.trim(), body: $("fBody").value.trim(), link: $("fLink").value.trim(), imageUrl: $("fImage").value.trim(), youtube: $("fYoutube").value.trim(), audio: $("fAudio").value.trim(), color: pickedColor, driveId: driveAttach?.id || "", fileName: driveAttach?.name || "", fileMime: driveAttach?.mime || "" };
+  if (editingId) { await dbUpdate(editingId, data); editingId = null; $("publishBtn").textContent = "發布"; }
+  else await dbAdd({ ...data, likes: 0, comments: [] });
   ["fSection","fTitle","fBody","fLink","fImage","fYoutube","fAudio","fFile"].forEach(id=>$(id).value="");
   driveAttach = null; $("uploadStatus").textContent = DEFAULT_STATUS; refreshPreview();
   closeComposer();
@@ -457,6 +1034,289 @@ async function handleFile(file){
   refreshPreview();
 }
 $("fFile").addEventListener("change", e=>{ const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ""; });
+
+/* ---------- Slideshow + Spotlight + QR ---------- */
+let slidesOpen = false, slideList = [], slideIdx = 0, playTimer = null, presenting = false, following = false, slideUrlOpened = false, presentWriteTimer = null, captionHidden = false;
+function toggleCaption(){
+  captionHidden = !captionHidden;
+  const cap = document.querySelector(".mcap"), btn = document.querySelector(".mcapToggle");
+  if (cap) cap.classList.toggle("hidden", captionHidden);
+  if (btn) btn.style.display = captionHidden ? "" : "none";
+}
+const slidesEl = $("slides");
+function slideHTML(p){
+  const media = mediaHTML(p.imageUrl ? { ...p, imageUrl: p.imageUrl.replace("sz=w1200", "sz=w1920") } : p);
+  const counts = `<div style="margin-top:12px;color:var(--muted);font-size:14px">❤ ${p.likes || 0} · 💬 ${(p.comments || []).length}</div>`;
+  const fileBox = p.fileName ? `<div style="margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 11px">📎 <a href="https://drive.google.com/file/d/${esc(p.driveId || "")}/view" target="_blank" rel="noopener" style="color:#0b57d0">${esc(p.fileName)}</a></div>` : "";
+  const linkBox = p.link ? `<div style="margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 11px">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:#0b57d0">${esc(domainOf(p.link) || p.link)}</a></div>` : "";
+  if (media) {
+    return `<div class="slidecard mediacard" style="background:${esc(p.color || "#ffffff")}">
+      <div class="mwrap">${media}<div class="mcap${captionHidden ? " hidden" : ""}">${p.title ? `<div class="t">${esc(p.title)}</div>` : ""}${p.body ? `<div class="b">${esc(p.body)}</div>` : ""}<div class="a">${esc(p.author || "匿名")} · ${relTime(p.ts)}${p.section ? " · " + esc(p.section) : ""} · 點圖片可隱藏說明</div></div><button class="mcapToggle" type="button" style="display:${captionHidden ? "" : "none"}">💬 說明</button></div>
+    </div>`;
+  }
+  if (!p.link && !p.fileName) {
+    return `<div class="slidecard textslide">
+      ${p.section ? `<div style="font-size:15px;opacity:.75">${esc(p.section)}</div>` : ""}
+      ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}
+      ${p.body ? `<div class="text">${esc(p.body)}</div>` : ""}
+      <div style="margin-top:22px;font-size:15px;opacity:.8">${esc(p.author || "匿名")} · ${relTime(p.ts)} · ❤ ${p.likes || 0} · 💬 ${(p.comments || []).length}</div>
+    </div>`;
+  }
+  return `<div class="slidecard" style="background:${esc(p.color || "#ffffff")}">
+    <div class="cardhead" style="padding:0">
+      <span class="avatar">${esc((p.author || "匿").trim().slice(0, 1))}</span>
+      <span class="who"><b>${esc(p.author || "匿名")}</b><br>${relTime(p.ts)}</span>
+      ${p.section ? `<span class="spacer"></span><span class="tag">${esc(p.section)}</span>` : ""}
+    </div>
+    ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}
+    ${p.body ? `<div class="text">${esc(p.body)}</div>` : ""}
+    ${fileBox}${linkBox}${counts}
+  </div>`;
+}
+function fitSlide(){
+  const st = $("slideStage");
+  const card = st.querySelector(".slidecard");
+  if (!card) return;
+  card.style.transform = "";
+  const r = card.getBoundingClientRect();
+  const s = Math.min(1, (st.clientHeight - 8) / r.height, (st.clientWidth - 8) / r.width);
+  if (s < 1) card.style.transform = `scale(${s})`;
+}
+function rebuildSlides(){
+  const curId = slideList[slideIdx]?.id;
+  slideList = visiblePosts();
+  if (curId) { const i = slideList.findIndex(p => p.id === curId); if (i >= 0) slideIdx = i; }
+  if (slideIdx >= slideList.length) slideIdx = Math.max(0, slideList.length - 1);
+  showSlide();
+}
+function showSlide(){
+  const stage = $("slideStage");
+  if (!slideList.length) { stage.innerHTML = `<div style="font-size:18px;opacity:.8">這面牆還沒有貼文可以簡報</div>`; $("slideCounter").textContent = "0 / 0"; $("filmstrip").innerHTML = ""; return; }
+  const p = slideList[slideIdx];
+  stage.innerHTML = slideHTML(p);
+  const ytid = ytId(p.youtube || "");
+  const amb = p.imageUrl || (ytid ? `https://i.ytimg.com/vi/${ytid}/hqdefault.jpg` : "");
+  $("ambBg").style.backgroundImage = amb ? `url("${amb}")` : "none";
+  stage.querySelectorAll("img").forEach(im => { im.onload = fitSlide; });
+  requestAnimationFrame(fitSlide); setTimeout(fitSlide, 350);
+  $("slideCounter").textContent = `${slideIdx + 1} / ${slideList.length}`;
+  $("filmstrip").innerHTML = slideList.map((s, i) => `<button class="thumb ${i === slideIdx ? "cur" : ""}" data-i="${i}" type="button">${s.imageUrl ? `<img src="${esc(s.imageUrl)}" alt="">` : esc(s.title || s.body || "（無標題）")}</button>`).join("");
+  $("filmstrip").querySelectorAll(".thumb").forEach(t => t.onclick = () => { if (!following) goSlide(+t.dataset.i); });
+  /* center the current thumbnail by scrolling ONLY the filmstrip container;
+     scrollIntoView also scrolls the whole slideshow overlay sideways */
+  const fs = $("filmstrip"), cur = fs.querySelector(".thumb.cur");
+  if (cur) fs.scrollTo({ left: cur.offsetLeft - (fs.clientWidth - cur.clientWidth) / 2, behavior: "smooth" });
+  slidesEl.scrollLeft = 0; slidesEl.scrollTop = 0;
+  $("prevSlide").disabled = following; $("nextSlide").disabled = following;
+  $("edgePrev").disabled = following; $("edgeNext").disabled = following;
+  if (!$("qrPanel").hidden) updateQR();
+  if (presenting) queuePresentWrite();
+}
+function goSlide(i){
+  if (!slideList.length) return;
+  slideIdx = Math.max(0, Math.min(slideList.length - 1, i));
+  showSlide();
+}
+function enterFullscreen(){
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    const p = (slidesEl.requestFullscreen || slidesEl.webkitRequestFullscreen)?.call(slidesEl);
+    if (p && p.catch) p.catch(() => {});
+  } catch (_) {}
+}
+function openSlideshow(startPostId){
+  slideList = visiblePosts();
+  if (!slideList.length) return alert("這面牆還沒有貼文，先貼一張再來簡報吧");
+  slideIdx = 0;
+  if (startPostId) { const i = slideList.findIndex(p => p.id === startPostId); if (i >= 0) slideIdx = i; }
+  slidesOpen = true; slidesEl.classList.add("open");
+  enterFullscreen();
+  wakeChrome();
+  $("spotBtn").hidden = !(useFirebase && isOwner());
+  following = isFollowingActive();
+  $("spotBadge").hidden = !following;
+  showSlide();
+  if (following) followPresent();
+}
+function closeSlideshow(){
+  slidesOpen = false; slidesEl.classList.remove("open");
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (_) {}
+  stopPlay();
+  if (presenting) stopSpotlight();
+  following = false; $("spotBadge").hidden = true;
+}
+/* auto-hide controls after 3s idle */
+let idleTimer = null;
+function wakeChrome(){
+  slidesEl.classList.remove("idle");
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (slidesOpen) slidesEl.classList.add("idle"); }, 3000);
+}
+slidesEl.addEventListener("mousemove", wakeChrome);
+slidesEl.addEventListener("touchstart", wakeChrome, { passive: true });
+/* opened via a shared ?slide= link has no user gesture, so auto-fullscreen may be
+   blocked; the first tap on the slide area (not on a button) enters fullscreen */
+slidesEl.addEventListener("click", e => {
+  if (!slidesOpen || e.target.closest("button,select,input,a")) return;
+  enterFullscreen();
+});
+window.addEventListener("resize", () => { if (slidesOpen) fitSlide(); });
+$("slidesBtn").onclick = () => openSlideshow();
+$("slidesClose").onclick = closeSlideshow;
+$("prevSlide").onclick = () => { if (!following) goSlide(slideIdx - 1); };
+$("nextSlide").onclick = () => { if (!following) goSlide(slideIdx + 1); };
+$("edgePrev").onclick = () => { if (!following) goSlide(slideIdx - 1); };
+$("edgeNext").onclick = () => { if (!following) goSlide(slideIdx + 1); };
+document.addEventListener("keydown", e => {
+  if (!slidesOpen) return;
+  if (e.key === "Escape") closeSlideshow();
+  if (e.key === "c" || e.key === "C" || e.key === "h" || e.key === "H") toggleCaption();
+  if (following) return;
+  if (e.key === "ArrowRight") goSlide(slideIdx + 1);
+  if (e.key === "ArrowLeft") goSlide(slideIdx - 1);
+});
+/* click the image / caption block to sink & hide the caption; pill button brings it back.
+   Clicks inside a video iframe never reach here, so video play/pause is unaffected. */
+$("slideStage").addEventListener("click", e => {
+  if (e.target.closest(".mcapToggle")) { toggleCaption(); return; }
+  if (e.target.closest(".mwrap")) toggleCaption();
+});
+/* click a card on the wall -> popup preview of how it looks in slideshow mode */
+function fitPreview(){
+  const st = $("previewStage"), card = st.querySelector(".slidecard");
+  if (!card) return;
+  card.style.transform = "";
+  const r = card.getBoundingClientRect();
+  const s = Math.min(1, (window.innerHeight * 0.86) / r.height, st.clientWidth / r.width);
+  if (s < 1) card.style.transform = `scale(${s})`;
+}
+function openPreview(p){
+  $("previewStage").innerHTML = slideHTML(p);
+  $("cardPreview").classList.add("open");
+  $("previewStage").querySelectorAll("img").forEach(im => { im.onload = fitPreview; });
+  requestAnimationFrame(fitPreview); setTimeout(fitPreview, 350);
+}
+function closePreview(){
+  $("cardPreview").classList.remove("open");
+  $("previewStage").innerHTML = "";
+}
+$("previewClose").onclick = closePreview;
+$("cardPreview").addEventListener("click", e => {
+  if (e.target === $("cardPreview")) { closePreview(); return; }
+  const cap = $("previewStage").querySelector(".mcap"), btn = $("previewStage").querySelector(".mcapToggle");
+  if (e.target.closest(".mcapToggle") || e.target.closest(".mwrap")) {
+    if (cap) { const hid = cap.classList.toggle("hidden"); if (btn) btn.style.display = hid ? "" : "none"; }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("cardPreview").classList.contains("open")) closePreview();
+});
+$("board").addEventListener("click", e => {
+  if (e.target.closest("a,button,input,textarea,select,label,form,.grip,.comments")) return;
+  if (window.getSelection && String(window.getSelection()).trim()) return;
+  const card = e.target.closest(".card");
+  if (!card) return;
+  const p = posts.find(x => x.id === card.dataset.id);
+  if (p) openPreview(p);
+});
+let touchX = null;
+$("slideStage").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+$("slideStage").addEventListener("touchend", e => {
+  if (touchX === null || following) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) > 48) goSlide(slideIdx + (dx < 0 ? 1 : -1));
+}, { passive: true });
+/* autoplay */
+function stopPlay(){ if (playTimer) clearInterval(playTimer); playTimer = null; $("playBtn").textContent = "▶ 自動播放"; }
+$("playBtn").onclick = () => {
+  if (playTimer) { stopPlay(); return; }
+  $("playBtn").textContent = "⏸ 暫停";
+  playTimer = setInterval(() => {
+    if (slideIdx < slideList.length - 1) goSlide(slideIdx + 1);
+    else if ($("loopChk").checked) goSlide(0);
+    else stopPlay();
+  }, (+$("playSec").value || 5) * 1000);
+};
+$("playSec").onchange = () => { if (playTimer) { $("playBtn").click(); $("playBtn").click(); } };
+/* QR for current slide */
+function slideUrl(p){ return `${location.origin}${location.pathname}?board=${boardId}&slide=${p.id}`; }
+function updateQR(){ const p = slideList[slideIdx]; if (!p) return; $("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(slideUrl(p)); }
+$("qrBtn").onclick = () => { const q = $("qrPanel"); q.hidden = !q.hidden; if (!q.hidden) updateQR(); };
+/* Export the whole slideshow as a PDF through the browser print dialog:
+   one landscape A4 page per slide, title + image + body line. */
+$("pdfBtn").onclick = () => {
+  const list = slideList.length ? slideList : visiblePosts();
+  if (!list.length) return alert("這面牆還沒有貼文可以匯出");
+  const area = $("printArea");
+  area.innerHTML = list.map((p, i) => `<section class="printslide">
+    ${p.section ? `<div class="psec">${esc(p.section)}</div>` : ""}
+    ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
+    ${p.imageUrl ? `<img class="pimg" src="${esc(p.imageUrl.replace("sz=w1200", "sz=w1920"))}" alt="">` : ""}
+    ${p.body ? `<div class="pbody">${esc(p.body)}</div>` : ""}
+    ${p.link ? `<div class="pbody">🔗 ${esc(p.link)}</div>` : ""}
+    <div class="pfoot">${esc(p.author || "匿名")} · ${i + 1} / ${list.length}</div>
+  </section>`).join("");
+  const imgs = [...area.querySelectorAll("img")];
+  let pending = imgs.filter(im => !im.complete).length;
+  const go = () => setTimeout(() => window.print(), 150);
+  if (!pending) return go();
+  imgs.forEach(im => { if (!im.complete) { im.onload = im.onerror = () => { if (--pending <= 0) go(); }; } });
+  setTimeout(go, 4000); /* never block forever on a slow image */
+};
+window.addEventListener("afterprint", () => { $("printArea").innerHTML = ""; });
+function maybeOpenSlideFromUrl(){
+  if (slideUrlOpened) return;
+  const sid = params.get("slide"); if (!sid) { slideUrlOpened = true; return; }
+  if (!posts.length) return;
+  slideUrlOpened = true; openSlideshow(sid);
+}
+/* Spotlight （聚光燈）: owner presents, everyone else follows */
+function presentFresh(){ return presentState && presentState.active && presentState.ts && (Date.now() - presentState.ts < 3600e3); }
+function isFollowingActive(){ return !!(presentFresh() && presentState.by && currentUser?.uid !== presentState.by && !presenting); }
+function updateSpotlightUI(){
+  const banner = $("spotBanner");
+  const active = presentFresh() && presentState.by !== currentUser?.uid;
+  banner.hidden = !(active && !slidesOpen);
+  if (active) banner.textContent = `📽 ${presentState.name || "老師"} 正在進行簡報聚光燈，點這裡跟隨 →`;
+  if (slidesOpen) {
+    const wasFollowing = following;
+    following = isFollowingActive();
+    $("spotBadge").hidden = !following;
+    if (following) followPresent();
+    else if (wasFollowing) showSlide();
+  }
+}
+function followPresent(){
+  if (!presentState) return;
+  let i = slideList.findIndex(p => p.id === presentState.postId);
+  if (i < 0) i = presentState.index || 0;
+  if (i !== slideIdx) { slideIdx = Math.max(0, Math.min(slideList.length - 1, i)); }
+  showSlide();
+}
+$("spotBanner").onclick = () => openSlideshow(presentState?.postId);
+function queuePresentWrite(){
+  if (!presenting || !useFirebase) return;
+  clearTimeout(presentWriteTimer);
+  presentWriteTimer = setTimeout(writePresent, 150);
+}
+async function writePresent(){
+  const p = slideList[slideIdx]; if (!p) return;
+  await setDoc(doc(db, "boards", boardId), { present: { active: true, index: slideIdx, postId: p.id, by: currentUser.uid, name: currentUser.displayName || "老師", ts: Date.now() } }, { merge: true });
+}
+async function startSpotlight(){
+  presenting = true;
+  $("spotBtn").textContent = "⏹ 停止聚光燈"; $("spotBtn").classList.add("on");
+  $("spotBadge").hidden = false; $("spotBadge").textContent = "🔴 你正在主持聚光燈";
+  await writePresent();
+}
+async function stopSpotlight(){
+  presenting = false;
+  $("spotBtn").textContent = "📽 聚光燈"; $("spotBtn").classList.remove("on");
+  $("spotBadge").hidden = true; $("spotBadge").textContent = "🔴 聚光燈同步中";
+  if (useFirebase && currentUser) await setDoc(doc(db, "boards", boardId), { present: { active: false, by: currentUser.uid, ts: Date.now() } }, { merge: true });
+}
+$("spotBtn").onclick = () => { if (!isOwner()) return; presenting ? stopSpotlight() : startSpotlight(); };
 </script>
+<div id="printArea"></div>
 </body>
 </html>

@@ -1,37 +1,44 @@
-# 簡易 Digipad（Simple Digipad）
+# YRES Teacher Wall（簡易 Digipad）
 
-一個 Padlet 風格的課堂共作牆：老師建立一面牆，把連結給學生，學生**免登入**就能貼文字、圖片、連結、YouTube 影片、音訊和檔案，還可以按讚、留言。
+一個 Padlet 風格的課堂共作牆：老師用 Google 帳號登入建立一面牆，把連結給學生，學生**免登入**就能貼文字、圖片、連結、YouTube 影片、音訊和檔案，還可以按讚、留言。老師（牆主）可以完整管理自己的牆，並把整面牆切換成全螢幕簡報直接上課。
 
-- 後端：Firebase Hosting + Firestore（免費 Spark 方案即可，不用信用卡）
+- 後端：Firebase Hosting + Firestore + Authentication（免費 Spark 方案即可，不用信用卡）
 - 檔案上傳：串接 Google Drive（透過 Apps Script，**不用**升級 Firebase Blaze）
 - 發文體驗比照 Padlet：按「＋ 張貼」打開視窗，**直接 Ctrl+V 貼上**圖片或連結就能貼，或把檔案拖進去，幾乎不用打字
 
 ## 功能
 
-- 五種版面：牆面 Wall（磚牆）、欄位 Shelf（分區欄位）、網格 Grid、串流 Stream、自由形式 Freeform（可拖放）
-- 區段（Shelf）：可新增區段，每個區段有自己的「＋」新增列
-- 貼文：標題、內文、連結、圖片、YouTube 內嵌、音訊、Drive 檔案（圖片顯示、PDF／影片內嵌預覽、其他檔案下載連結）
-- 便利貼顏色、按讚、留言、搜尋、排序、牆面背景色
-- 分享按鈕一鍵複製牆面連結；在牆面空白處點兩下也能新增貼文
+- **首頁與我的牆面**：登入後首頁列出你建立／認領的牆，一鍵開啟、改名、刪除、建立新牆
+- **Google 登入與牆主制**：新牆自動綁定牆主；舊牆可按「認領這面牆」接管。只有牆主能刪貼文／刪牆／改設定，學生仍免登入貼文、按讚、留言
+- **留言登入開關**：每面牆可設定「留言需登入 Google」，留言會顯示帳號名稱與裝置標示（如 iPad · Safari）
+- **五種版面**：牆面 Wall、欄位 Shelf（分區欄位）、網格 Grid、串流 Stream、自由形式 Freeform（可拖放）
+- **完整編輯**：牆名、說明、區段名稱都可點按修改；區段可左右移動；Shelf 卡片可拖曳排序、換區段；每張卡片可原地編輯
+- **貼文**：標題、內文、連結、圖片、YouTube 內嵌、音訊、Drive 檔案（圖片顯示、PDF／影片內嵌預覽）
+- **簡報模式**：全螢幕播放整面牆，媒體滿版＋底部說明色塊（點圖片可隱藏說明）、自動播放、縮圖列、每張投影片專屬 QR 碼、匯出 PDF、聚光燈同步（牆主主持，學生畫面跟隨）
+- **卡片預覽**：在牆面上點任一卡片，彈出它在簡報模式的樣子
+- **手機友善**：底部導覽列、觸控目標加大；學生在已認領的牆上只看到精簡畫面
+- 搜尋、排序、牆面背景色、文字大小、分享連結一鍵複製；在牆面空白處點兩下也能新增貼文
+- **AI 也能張貼**：附 AI 技能包，AI 助理可直接建牆、發文、編修牆面（見下方）
 
-## 安裝（約 15 分鐘）
+## 安裝（約 20–30 分鐘）
 
 ### 需求
 
-- 一個 Google 帳號
-- 電腦上安裝 [Node.js](https://nodejs.org/)（為了用 Firebase CLI），或使用 Google Cloud Shell（免安裝）
+- 一個 Google 帳號（建議用學校或專用帳號，牆面資料與上傳檔案都存在這個帳號下）
+- 電腦上安裝 [Node.js](https://nodejs.org/)（為了用 Firebase CLI），或使用 Google Cloud Shell（免安裝，瀏覽器即可）
 
 ### 步驟 1：建立 Firebase 專案
 
 1. 到 [Firebase Console](https://console.firebase.google.com/) → 新增專案（免費 Spark 方案即可，Google Analytics 可不開）
-2. 左側選單 **建構 → Firestore Database** → 建立資料庫（Standard 版，正式環境模式先沒關係，下一步會換規則）
-3. 專案設定（齒輪）→ 一般 → 你的應用程式 → 選 Web（`</>`）→ 註冊應用程式，取得 `firebaseConfig`
+2. 左側選單 **建構 → Firestore Database** → 建立資料庫（Standard 版、選離你近的區域如 `asia-east1`；模式選正式環境即可，下一步部署會換上本專案的規則）
+3. 左側選單 **建構 → Authentication** → 開始使用 → 登入方式 → 啟用 **Google** 供應商（支援電子郵件選你自己）
 
-### 步驟 2：填設定
+### 步驟 2：註冊 Web App 並填設定
 
-1. 把本專案下載或 clone 下來
-2. 編輯 `public/firebase-config.js`，把 `firebaseConfig` 的值貼上（格式已備好，換掉 `YOUR_...` 即可）
-3. 編輯 `.firebaserc`，把 `YOUR_PROJECT_ID` 換成你的專案 ID
+1. 專案設定（齒輪）→ 一般 → 你的應用程式 → 選 Web（`</>`）→ 註冊應用程式，取得 `firebaseConfig`
+2. 把本專案下載或 clone 下來
+3. 編輯 `public/firebase-config.js`，把 `firebaseConfig` 的值貼上（格式已備好，換掉 `YOUR_...` 即可）
+4. 編輯 `.firebaserc`，把 `YOUR_PROJECT_ID` 換成你的專案 ID
 
 ### 步驟 3：部署
 
@@ -43,7 +50,7 @@ firebase deploy --only hosting,firestore
 
 部署完成會得到你的網址：`https://<你的專案ID>.web.app`
 
-> 注意：不要部署 `storage`（本專案不需要 Firebase Storage）。`firebase.json` 已設定好只部署 hosting 與 firestore 時的行為；若執行完整 `firebase deploy` 也沒關係，Storage 未啟用時該部分會被略過或報錯，不影響 hosting。
+> 注意：不要部署 `storage`，本專案不需要 Firebase Storage（啟用它需要升級 Blaze 付費方案）。上面的指令已限定只部署 hosting 與 firestore。
 
 ### 步驟 4（選用）：開啟 Google Drive 上傳
 
@@ -53,21 +60,24 @@ firebase deploy --only hosting,firestore
 2. 把得到的 `/exec` 網址填進 `public/drive-config.js`
 3. 重新部署：`firebase deploy --only hosting`
 
-上傳的檔案會存進你 Drive 的「Digipad 上傳」資料夾（每面牆一個子資料夾），並自動設成「知道連結的人可檢視」。單檔建議 15 MB 以內，容量算在你的 Drive 額度。
+上傳的檔案會存進你 Drive 的「Digipad 上傳」資料夾（每面牆一個子資料夾），並自動設成「知道連結的人可檢視」。單檔上限 15 MB，容量算在你的 Drive 額度。
 
 ## 使用方式
 
-- 打開你的網址 → 按右上角「＋ 建立新牆」→ 把新牆的網址複製給學生
-- 學生打開連結 → 按右下角黃色「＋ 張貼」→ 貼上圖片／連結，或打字 → 按「發布」
-- 在貼文卡片的「⋮」可以刪除該貼文；按 ❤ 按讚、💬 留言
+- 打開你的網址 → 按「以 Google 登入」→ 首頁按「＋ 建立新牆」→ 把新牆的網址複製給學生
+- 學生打開連結 → 按黃色「＋ 張貼」→ 貼上圖片／連結，或打字 → 按「發布」（免登入）
+- 牆主在卡片右上角 ✎ 編輯、⋮ 刪除；點牆名改名；「⋯ 更多」裡有外觀設定與留言登入開關
+- 按「▶ 簡報」全螢幕播放；簡報中可開聚光燈讓學生畫面跟隨、掃 QR 碼直達某張投影片、匯出 PDF
+- 注意：在 LINE 等 App 內建瀏覽器裡 Google 登入會被擋，請用 Safari／Chrome 開啟（網站會自動提示）
 
 ## 安全性說明（重要）
 
-本專案是為**課堂情境**設計：`firestore.rules` 允許任何人讀寫牆面與貼文（學生免登入的前提）。請注意：
+本專案是為**課堂情境**設計，取捨是「學生免登入、貼上就發布」：
 
-- 不要在牆上放機密或個資
-- 知道牆面網址的人就能貼文與刪除貼文；牆面 ID 是隨機字串，請只分享給你的班級
-- 若需要登入控管，請自行改用 Firebase Authentication 並調整規則
+- 任何人可免登入貼文、按讚，也可建立尚無牆主的新牆；**已認領的牆只有牆主能刪貼文、改設定**
+- 不要在牆上放機密或個資；牆面連結只分享給你的班級
+- 留言可開啟「需登入 Google」開關，避免匿名留言
+- 若需要更嚴格的控管（例如只有老師能建牆），請自行調整 `firestore.rules`
 
 ## 專案結構
 
@@ -76,17 +86,19 @@ public/
   index.html          主程式（單頁應用）
   firebase-config.js  你的 Firebase 設定（需自填）
   drive-config.js     Drive 上傳服務網址（選填）
+  ai-posting-skill.zip          AI 張貼技能包（首頁下載用）
+  wall-content-editor-skill.zip AI 編修技能包（首頁下載用）
 apps-script/
   Code.gs             Drive 上傳服務（Apps Script）
   README.md           Apps Script 部署步驟
 firebase.json         Firebase 部署設定
-firestore.rules       Firestore 安全規則（課堂開放版）
-ai-posting-skill/     AI 張貼技能包（讓 AI 直接建牆、發文、編輯）
+firestore.rules       Firestore 安全規則（牆主制課堂版）
+ai-posting-skill/     AI 張貼技能包原始碼（讓 AI 直接建牆、發文、編輯）
 ```
 
 ## AI 張貼技能包
 
-`ai-posting-skill/` 是一份給 AI 助理用的技能包：設定好你自己的 Firebase 專案 ID 後，AI 就能透過 Firestore REST 直接幫你建牆、發文（文字／連結／YouTube／圖片／音訊）、編輯卡片與區段。用法見 [ai-posting-skill/SKILL.md](ai-posting-skill/SKILL.md)。
+`ai-posting-skill/` 是一份給 AI 助理用的技能包：設定好你自己的 Firebase 專案 ID 後，AI 就能透過 Firestore REST 直接幫你建牆、發文（文字／連結／YouTube／圖片／音訊）、編輯卡片與區段。用法見 [ai-posting-skill/SKILL.md](ai-posting-skill/SKILL.md)。AI 建的牆初始為未認領狀態，記得打開按「認領這面牆」接管管理。
 
 ## 開發
 
