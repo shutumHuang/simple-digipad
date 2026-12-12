@@ -1,0 +1,93 @@
+# YRES Teacher Wall 安裝技能包
+
+協助使用者把 YRES Teacher Wall（Padlet 風格課堂共作牆）安裝到**他自己的** Google 帳號與 Firebase 專案，得到一套完全獨立、免費的網站：老師 Google 登入建牆管理、學生免登入貼文、全螢幕簡報模式。
+
+原始碼：https://github.com/shutumHuang/simple-digipad （MIT 授權）
+
+## 原則
+
+- 全程使用 Firebase **免費 Spark 方案**。**不要**升級 Blaze、不要新增信用卡、不要啟用 Firebase Storage（檔案上傳走 Google Drive）。
+- 所有帳號操作（登入、兩步驟驗證、授權）由使用者本人完成；AI 不索取、不經手密碼與驗證碼。
+- 使用者的 Firebase 設定值（apiKey 等）只寫進他自己的專案檔案，不要外傳或貼到公開場合。
+- 每一步完成後驗證再下一步；部署後實際打開網站確認，不要只看指令成功訊息。
+
+## 需要使用者親自做的事（AI 無法代勞）
+
+1. 登入 Google 帳號（建議學校或專用帳號；資料與上傳檔案都存在這個帳號下）
+2. 在 Firebase Console 點選建立專案、啟用服務（步驟見下，AI 在旁逐步引導）
+3. 若出現兩步驟驗證，在手機上核准
+4. （選用）部署 Apps Script 時按下授權
+
+## 安裝流程
+
+### 步驟 1：建立 Firebase 專案（使用者操作，AI 引導）
+
+1. 開 https://console.firebase.google.com/ → 新增專案（Spark 免費方案，Google Analytics 可不開）
+2. 左側 **建構 → Firestore Database** → 建立資料庫：Standard 版、區域選近的（如 `asia-east1`）、正式環境模式
+3. 左側 **建構 → Authentication** → 開始使用 → 登入方式 → 啟用 **Google** 供應商（支援電子郵件選使用者自己）
+4. 專案設定（齒輪）→ 一般 → 你的應用程式 → Web（`</>`）→ 註冊應用程式，取得 `firebaseConfig`（含 apiKey、authDomain、projectId、storageBucket、messagingSenderId、appId）
+
+請使用者把 `firebaseConfig` 整段貼給你（這是前端公開設定，不是密碼），或記下 projectId。
+
+### 步驟 2：取得原始碼並填設定（AI 執行）
+
+```bash
+git clone https://github.com/shutumHuang/simple-digipad.git teacher-wall
+cd teacher-wall
+```
+
+用附帶腳本寫入設定（把使用者的 firebaseConfig 存成 JSON 檔傳入）：
+
+```bash
+python3 scripts/configure.py --config firebase-config.json
+```
+
+腳本會：寫入 `public/firebase-config.js`、把 `.firebaserc` 的專案 ID 換成使用者的、檢查沒有殘留 `YOUR_...` 佔位符。沒有 Python 時手動編輯這兩個檔案，格式照檔案內的範本。
+
+### 步驟 3：部署（AI 執行，使用者登入）
+
+有 Node.js 的環境：
+
+```bash
+npm install -g firebase-tools
+firebase login          # 使用者本人在瀏覽器完成登入
+firebase deploy --only hosting,firestore
+```
+
+沒有 Node.js 時改用 **Google Cloud Shell**（https://shell.cloud.google.com，瀏覽器免安裝，內建 firebase CLI）：把專案資料夾壓成 zip 上傳到 Cloud Shell，解壓後在該目錄執行同一條 deploy 指令。注意：Cloud Shell 上傳同名 zip 會變成 `_(1).zip`，先刪舊檔再上傳。
+
+**只部署 hosting 與 firestore，不要部署 storage。**
+
+部署成功會顯示 Hosting URL：`https://<projectId>.web.app`
+
+### 步驟 4：驗證（AI 執行）
+
+1. 打開 `https://<projectId>.web.app`，應看到首頁（介紹、功能卡、「以 Google 登入」按鈕）
+2. 請使用者登入一次，確認首頁出現「我的牆面」與「＋ 建立新牆」
+3. 建一面測試牆、貼一則文字、按「▶ 簡報」確認全螢幕播放正常
+4. 用無痕視窗（未登入）開牆面連結，確認學生能免登入貼文
+
+### 步驟 5（選用）：Google Drive 檔案上傳
+
+不做也能用，只是不能直接上傳檔案（仍可貼圖片／檔案連結）。
+
+1. 依 repo 內 `apps-script/README.md`，把 `apps-script/Code.gs` 部署成 Apps Script Web App：執行身分選使用者自己、存取權選「任何人」（使用者需親自授權）
+2. 把得到的 `/exec` 網址填進 `public/drive-config.js` 的 `DRIVE_UPLOAD_URL`
+3. 重新部署：`firebase deploy --only hosting`
+4. 驗證：貼文時上傳一張圖片，確認顯示正常；檔案會存進使用者 Drive 的「Digipad 上傳」資料夾。單檔上限 15 MB
+
+## 常見問題
+
+- **登入沒反應／閃回首頁**：多半是在 LINE 等 App 內建瀏覽器，Google 會擋登入。改用 Safari／Chrome 開啟（網站會自動顯示提示）。
+- **建立新牆按了沒反應**：強制重新載入（Mac：Cmd+Shift+R）清快取。
+- **部署時要求升級 Blaze**：代表誤部署了 storage 或啟用了需付費的服務；回到步驟 3，只部署 `hosting,firestore`。
+- **專案配額不足**：Google 帳號的專案數有上限，需先關閉不用的舊專案（注意：關閉不會立即釋放配額）。
+- **圖片顯示不出來**：Drive 縮圖偶爾回 429，稍等重新整理即可；確認 Drive 檔案是「知道連結的人可檢視」。
+
+## 完成後交給使用者的資訊
+
+- 網站網址：`https://<projectId>.web.app`
+- Firebase Console 連結（管理資料與帳號）
+- 使用方式：登入 → 建立新牆 → 把牆面連結給學生（學生免登入）
+- 提醒：已認領的牆只有牆主能刪貼文改設定；不要在牆上放機密或個資；留言可開啟「需登入 Google」開關
+- 之後想讓 AI 直接建牆發文，可再安裝 repo 內的 `ai-posting-skill/` 技能包

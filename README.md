@@ -22,6 +22,8 @@
 
 ## 安裝（約 20–30 分鐘）
 
+> **懶人法：讓 AI 幫你裝。** 把 [`install-skill/`](install-skill/SKILL.md) 技能包交給你的 AI 助理（或下載首頁的「安裝技能包」zip），它會一步步引導你建立 Firebase 專案、填設定、部署並驗證；你只需要親自登入 Google 帳號和按授權。手動安裝則照下面步驟。
+
 ### 需求
 
 - 一個 Google 帳號（建議用學校或專用帳號，牆面資料與上傳檔案都存在這個帳號下）
@@ -94,6 +96,7 @@ apps-script/
 firebase.json         Firebase 部署設定
 firestore.rules       Firestore 安全規則（牆主制課堂版）
 ai-posting-skill/     AI 張貼技能包原始碼（讓 AI 直接建牆、發文、編輯）
+install-skill/        AI 安裝技能包（讓 AI 引導你把本站裝到自己的帳號）
 ```
 
 ## AI 張貼技能包

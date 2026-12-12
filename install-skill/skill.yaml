@@ -1,0 +1,5 @@
+name: "yres_teacher_wall_install"
+title: "YRES Teacher Wall Install"
+description: "Install YRES Teacher Wall into the user's own Google account and Firebase project (free Spark plan) when the user wants their own classroom wall site."
+category: "Work and knowledge"
+include_in_prompt: true
