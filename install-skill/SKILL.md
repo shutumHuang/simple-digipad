@@ -22,6 +22,10 @@
 
 ### 步驟 1：建立 Firebase 專案（使用者操作，AI 引導）
 
+> ⚠️ **先確認帳號能不能建專案**：學校 Google Workspace 帳號常被網域管理員的政策擋下，無法建立 Firebase / Google Cloud 專案，錯誤訊息會提到缺少 `resourcemanager.projects.create` 權限、父項資源只有停用的「無組織」。遇到這個錯誤**不要反覆重試**，直接建議使用者二選一：
+> 1. **改用個人 Gmail 帳號安裝**（最快）：免費 Spark 方案不用信用卡，功能完全相同。研習教學時提醒學員先備一個個人 Gmail。
+> 2. **請學校網域管理員開權限**：授予該帳號「專案建立者（Project Creator）」角色後再建立。
+
 1. 開 https://console.firebase.google.com/ → 新增專案（Spark 免費方案，Google Analytics 可不開）
 2. 左側 **建構 → Firestore Database** → 建立資料庫：Standard 版、區域選近的（如 `asia-east1`）、正式環境模式
 3. 左側 **建構 → Authentication** → 開始使用 → 登入方式 → 啟用 **Google** 供應商（支援電子郵件選使用者自己）
@@ -78,6 +82,7 @@ firebase deploy --only hosting,firestore
 
 ## 常見問題
 
+- **無法建立專案（`resourcemanager.projects.create`）**：學校 Workspace 帳號被網域政策擋下，見步驟 1 的注意事項；換個人 Gmail 或請管理員授予 Project Creator 角色，不要反覆重試。
 - **登入沒反應／閃回首頁**：多半是在 LINE 等 App 內建瀏覽器，Google 會擋登入。改用 Safari／Chrome 開啟（網站會自動顯示提示）。
 - **建立新牆按了沒反應**：強制重新載入（Mac：Cmd+Shift+R）清快取。
 - **部署時要求升級 Blaze**：代表誤部署了 storage 或啟用了需付費的服務；回到步驟 3，只部署 `hosting,firestore`。

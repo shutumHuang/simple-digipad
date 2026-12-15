@@ -29,6 +29,10 @@
 - 一個 Google 帳號（建議用學校或專用帳號，牆面資料與上傳檔案都存在這個帳號下）
 - 電腦上安裝 [Node.js](https://nodejs.org/)（為了用 Firebase CLI），或使用 Google Cloud Shell（免安裝，瀏覽器即可）
 
+> ⚠️ **學校帳號注意**：學校 Google Workspace 帳號常被網域管理員的政策擋下，無法建立 Firebase / Google Cloud 專案（錯誤訊息會提到缺少 `resourcemanager.projects.create` 權限、父項資源只有停用的「無組織」），這不是操作錯誤，重試也沒用。兩個解法：
+> 1. **改用個人 Gmail 帳號安裝**（最快）：免費 Spark 方案不用信用卡，功能完全相同。研習教學時建議學員先備一個個人 Gmail。
+> 2. **請學校網域管理員開權限**：授予該帳號「專案建立者（Project Creator）」角色後再建立。
+
 ### 步驟 1：建立 Firebase 專案
 
 1. 到 [Firebase Console](https://console.firebase.google.com/) → 新增專案（免費 Spark 方案即可，Google Analytics 可不開）
