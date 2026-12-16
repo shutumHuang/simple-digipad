@@ -228,6 +228,23 @@
   .mcap .t{font-size:27px;font-weight:700;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   .mcap .b{font-size:21px;line-height:1.6;white-space:pre-wrap;margin-top:6px;text-shadow:0 1px 5px rgba(0,0,0,.55)}
   .mcap .a{font-size:14px;opacity:.85;margin-top:6px}
+  /* 手機直屏：說明文字移到圖片下方，不遮住媒體，善用上下空間 */
+  @media (orientation:portrait) and (max-width:820px){
+    .slide-stage{padding:2px 8px;align-items:flex-start}
+    .slidecard.mediacard{padding:10px}
+    .mwrap{display:flex;flex-direction:column;background:transparent;overflow:visible}
+    .mwrap .media{border-radius:14px;overflow:hidden;background:#000}
+    .mwrap .media img{max-height:52dvh}
+    .mcap{position:static;margin-top:10px;max-height:34dvh;overflow-y:auto}
+    .mcap.hidden{display:none}
+    .mcap .t{font-size:22px}
+    .mcap .b{font-size:17px}
+    .mcapToggle{position:static;align-self:flex-end;margin-top:10px}
+    .preview{justify-content:flex-start;padding-top:16px}
+    .preview-stage{max-height:88dvh;align-items:flex-start}
+    .edge{width:44px;height:76px;font-size:30px}
+    .edge.left{left:4px}.edge.right{right:4px}
+  }
   .edge{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:56px;height:96px;border-radius:14px;background:rgba(255,255,255,.10);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
   .edge:hover{background:rgba(255,255,255,.22)}
   .edge:disabled{opacity:.25}
@@ -241,6 +258,27 @@
   .thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
   .thumb.cur{border-color:#facc15}
   .qrpanel{position:absolute;right:18px;top:60px;background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;font-size:13px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:5}
+  /* Slido 簡報混搭版式：投票/文字雲同頁左結果右 QR；測驗/Q&A 兩頁（題目+大 QR → 結果） */
+  .slidecard.slido-slide{width:min(1280px,94vw);max-height:88dvh;overflow:auto}
+  .slido-head h3{font-size:38px;line-height:1.35;margin:6px 0 4px}
+  .slido-cols{display:flex;gap:28px;align-items:flex-start;margin-top:14px}
+  .slido-main{flex:1;min-width:0}
+  .slido-qr{flex:0 0 300px;text-align:center;background:#f8fafc;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:20px 16px}
+  .slido-qr img{width:260px;height:260px;max-width:100%}
+  .slido-qr.big{flex-basis:400px}
+  .slido-qr.big img{width:350px;height:350px}
+  .slido-qr .qrt{font-size:21px;font-weight:700;margin-top:10px}
+  .slido-qr .qrs{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .slido-opts{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .slido-opt{font-size:24px;font-weight:600;background:rgba(0,0,0,.04);border-radius:12px;padding:16px 18px}
+  .slido-count{font-size:20px;font-weight:700;margin-top:16px}
+  @media (orientation:portrait) and (max-width:820px){
+    .slido-cols{flex-direction:column;align-items:stretch}
+    .slido-qr,.slido-qr.big{flex:none}
+    .slido-qr img,.slido-qr.big img{width:190px;height:190px}
+    .slido-head h3{font-size:27px}
+    .slido-opt{font-size:19px;padding:12px 14px}
+  }
   /* ---------- Card slideshow preview ---------- */
   .preview{position:fixed;inset:0;background:rgba(5,10,20,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:65;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
   .preview.open{display:flex}
@@ -262,6 +300,38 @@
     .printslide .pbody{font-size:13pt;line-height:1.6;white-space:pre-wrap;margin-top:4mm}
     .printslide .pfoot{font-size:10pt;color:#64748b;margin-top:3mm}
   }
+
+  /* Slido poll / QA */
+  .typerow{display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap}
+  .typerow button{background:rgba(0,0,0,.05);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px}
+  .typerow button.on{background:#111827;color:#fff;font-weight:700}
+  .pollopts{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+  .pollopts .orow{display:flex;gap:6px}
+  .pollopts input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:10px;font:inherit}
+  .pollopts button{background:rgba(0,0,0,.05);color:var(--ink);padding:8px 12px;border-radius:10px}
+  .pollbox,.qabox{padding:4px 16px 12px}
+  .pollbtn{display:block;width:100%;text-align:left;background:rgba(0,0,0,.04);color:var(--ink);border-radius:12px;padding:10px 12px;margin:7px 0;position:relative;overflow:hidden;font-size:15px}
+  .pollbtn .bar{position:absolute;inset:0;background:rgba(94,143,140,.35);width:0}
+  .pollbtn .lab{position:relative;display:flex;justify-content:space-between;gap:8px}
+  .pollbtn.mine{outline:2px solid #5e8f8c;font-weight:700}
+  .pollmeta{color:var(--muted);font-size:13px;margin-top:4px}
+  .qaitem{display:flex;gap:8px;align-items:flex-start;background:rgba(0,0,0,.04);border-radius:12px;padding:9px 11px;margin:7px 0}
+  .qaitem.answered{opacity:.55}
+  .qaitem .qtext{flex:1;line-height:1.5}
+  .qaitem button{background:#fff;color:var(--ink);padding:5px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+  .qaform{display:flex;gap:7px;margin-top:9px}
+  .qaform input{flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:999px;font:inherit;min-width:0}
+  .qaform button{background:#111827;color:#fff;padding:9px 16px;border-radius:999px}
+  .wcbox,.quizbox{padding:4px 16px 12px}
+  .cloud{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:14px 6px;line-height:1.25;text-align:center}
+  .cloud span{font-weight:800}
+  .quizbtn.correct{outline:2px solid #16a34a;background:rgba(22,163,74,.16)}
+  .quizbtn.wrong{outline:2px solid #dc2626;background:rgba(220,38,38,.12)}
+  .quizbtn:disabled{opacity:.85;cursor:default}
+  .board{margin-top:10px;background:rgba(0,0,0,.04);border-radius:12px;padding:10px 14px}
+  .board h4{margin:0 0 6px;font-size:15px}
+  .board ol{margin:0;padding-left:22px;line-height:1.7}
+  .typebadge{display:inline-block;background:#fef9c3;color:#713f12;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -360,7 +430,15 @@
       <span class="spacer"></span>
       <button id="publishBtn" class="pubbtn" type="button" disabled>發布</button>
     </div>
+    <div class="typerow" id="typeRow">
+      <button type="button" data-type="" class="on">一般貼文</button>
+      <button type="button" data-type="poll">📊 投票</button>
+      <button type="button" data-type="qa">🙋 Q&amp;A</button>
+      <button type="button" data-type="wordcloud">☁️ 文字雲</button>
+      <button type="button" data-type="quiz">🏆 測驗</button>
+    </div>
     <input id="fTitle" class="ftitle" placeholder="Subject" autocomplete="off">
+    <div id="pollOpts" class="pollopts" hidden></div>
     <div class="attachzone" id="attachZone">
       <div class="toolrow">
         <button type="button" class="toolbtn" id="toolUpload" title="上傳圖片／檔案到 Google Drive">⬆<span class="tlabel">上傳</span></button>
@@ -524,6 +602,96 @@ async function dbUpdate(id, data){ if (useFirebase) await updateDoc(doc(db, "boa
 async function dbDelete(id){ if (!canManage()) return alert("只有牆主可以刪除貼文"); if (confirm("確定要刪除這則貼文嗎？")) { if (useFirebase) await deleteDoc(doc(db, "boards", boardId, "posts", id)); else { posts = posts.filter(x=>x.id!==id); saveLocal(); render(); } } }
 async function dbLike(id){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { likes: increment(1) }); else { const p = posts.find(x=>x.id===id); p.likes = (p.likes||0)+1; saveLocal(); render(); } }
 async function dbComment(id, c){ if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { comments: arrayUnion(c) }); else { const p = posts.find(x=>x.id===id); (p.comments ||= []).push(c); saveLocal(); render(); } }
+async function dbVote(id, idx){
+  const key = "voted-" + boardId + "-" + id;
+  const old = localStorage.getItem(key);
+  if (old === String(idx)) return;
+  if (useFirebase) {
+    const upd = { ["votes." + idx]: increment(1) };
+    if (old !== null && old !== "") upd["votes." + old] = increment(-1);
+    await updateDoc(doc(db, "boards", boardId, "posts", id), upd);
+  } else {
+    const p = posts.find(x=>x.id===id); p.votes ||= {};
+    if (old !== null && old !== "") p.votes[old] = Math.max(0, (p.votes[old]||0)-1);
+    p.votes[idx] = (p.votes[idx]||0)+1; saveLocal(); render();
+  }
+  localStorage.setItem(key, String(idx));
+}
+async function dbQuestions(id, questions){
+  if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { questions });
+  else { const p = posts.find(x=>x.id===id); p.questions = questions; saveLocal(); render(); }
+}
+function pollHTML(p, big){
+  const opts = p.options || [], votes = p.votes || {};
+  const total = opts.reduce((a,_,i)=>a+Math.max(0, votes[i]||0), 0);
+  const mine = localStorage.getItem("voted-" + boardId + "-" + p.id);
+  const rows = opts.map((o,i)=>{
+    const v = Math.max(0, votes[i]||0), pct = total ? Math.round(v/total*100) : 0;
+    return `<button class="pollbtn${mine===String(i)?" mine":""}" type="button" data-vote="${i}" ${big?'style="font-size:19px;padding:14px 16px"':""}><span class="bar" style="width:${pct}%"></span><span class="lab"><span>${mine===String(i)?"✓ ":""}${esc(o)}</span><span>${v} 票 · ${pct}%</span></span></button>`;
+  }).join("");
+  return `<div class="pollbox"><span class="typebadge">📊 投票</span>${rows}<div class="pollmeta">共 ${total} 票${mine!==null?" · 已投票，可點其他選項改投":" · 點選項投票"}</div></div>`;
+}
+function qaHTML(p, big){
+  const qs = [...(p.questions || [])].map((q,i)=>({ ...q, _i:i })).sort((a,b)=> (a.answered-b.answered) || ((b.likes||0)-(a.likes||0)));
+  const items = qs.map(q=>`<div class="qaitem${q.answered?" answered":""}"><span class="qtext">${q.answered?"✅ ":""}${esc(q.text||"")}</span><button type="button" data-qlike="${q._i}">👍 ${q.likes||0}</button>${canManage() && !big ? `<button type="button" data-qans="${q._i}">${q.answered?"取消":"已回答"}</button><button type="button" data-qdel="${q._i}" title="刪除問題">✕</button>` : ""}</div>`).join("");
+  return `<div class="qabox"><span class="typebadge">🙋 Q&amp;A 提問</span>${items || '<p class="c">還沒有提問，問第一個問題吧！</p>'}${big ? "" : `<form class="qaform"><input name="qtext" placeholder="匿名提問…" maxlength="200"><button type="submit">提問</button></form>`}</div>`;
+}
+
+
+async function dbWord(id, w){
+  const entry = { w, ts: Date.now() };
+  if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { words: arrayUnion(entry) });
+  else { const p = posts.find(x=>x.id===id); (p.words ||= []).push(entry); saveLocal(); render(); }
+}
+async function dbQuizAnswer(id, idx, name){
+  const key = "quizzed-" + boardId + "-" + id;
+  if (localStorage.getItem(key) !== null) return;
+  const p = posts.find(x=>x.id===id); if (!p) return;
+  const correct = idx === Number(p.answer);
+  const entry = { name: name || "匿名", choice: idx, correct, score: correct ? 100 : 0, ts: Date.now() };
+  if (useFirebase) await updateDoc(doc(db, "boards", boardId, "posts", id), { answers: arrayUnion(entry) });
+  else { (p.answers ||= []).push(entry); saveLocal(); render(); }
+  localStorage.setItem(key, String(idx));
+}
+const WC_COLORS = ["#0f766e","#b45309","#1d4ed8","#be123c","#6d28d9","#15803d","#c2410c","#0369a1"];
+function wordcloudHTML(p, big){
+  const counts = {};
+  (p.words || []).forEach(e=>{ const w = (e.w || "").trim(); if (w) counts[w] = (counts[w]||0) + 1; });
+  const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = entries.length ? entries[0][1] : 1;
+  const base = big ? 26 : 17, span = big ? 54 : 30;
+  const cloud = entries.map(([w,c],i)=>`<span style="font-size:${Math.round(base + (max>1 ? (c-1)/(max-1) : 0) * span)}px;color:${WC_COLORS[i % WC_COLORS.length]}" title="${c} 次">${esc(w)}</span>`).join("");
+  const total = (p.words || []).length;
+  return `<div class="wcbox"><span class="typebadge">☁️ 文字雲</span><div class="cloud">${cloud || '<span style="font-size:16px;color:var(--muted);font-weight:400">還沒有詞語，輸入第一個吧！</span>'}</div><div class="pollmeta">共 ${total} 個詞 · ${entries.length} 種${big ? "" : " · 可多次輸入"}</div>${big ? "" : `<form class="qaform wcform"><input name="wtext" placeholder="輸入一個詞或短句…" maxlength="30"><button type="submit">送出</button></form>`}</div>`;
+}
+function quizHTML(p, big){
+  const opts = p.options || [], answers = p.answers || [];
+  const mineRaw = localStorage.getItem("quizzed-" + boardId + "-" + p.id);
+  const mine = mineRaw === null ? null : Number(mineRaw);
+  const done = mine !== null;
+  const rows = opts.map((o,i)=>{
+    const n = answers.filter(a=>Number(a.choice)===i).length;
+    const pct = answers.length ? Math.round(n/answers.length*100) : 0;
+    const cls = done && i === Number(p.answer) ? " correct" : (done && i === mine ? " wrong" : "");
+    const mark = done && i === Number(p.answer) ? "✅ " : (done && i === mine ? "❌ " : "");
+    return `<button class="pollbtn quizbtn${cls}" type="button" data-quiz="${i}" ${done ? "disabled" : ""} ${big?'style="font-size:19px;padding:14px 16px"':""}><span class="bar" style="width:${done ? pct : 0}%"></span><span class="lab"><span>${mark}${esc(o)}</span><span>${done ? n + " 人 · " + pct + "%" : ""}</span></span></button>`;
+  }).join("");
+  const board = [...answers].sort((a,b)=> (b.score||0)-(a.score||0) || (a.ts||0)-(b.ts||0)).slice(0,10);
+  const boardHTML = board.length ? `<div class="board"><h4>🏆 排行榜</h4><ol>${board.map(a=>`<li>${esc(a.name||"匿名")} — ${a.score||0} 分${a.correct ? " ✅" : ""}</li>`).join("")}</ol></div>` : "";
+  const nick = esc(localStorage.getItem("author") || "");
+  return `<div class="quizbox"><span class="typebadge">🏆 測驗</span>${done ? "" : `<form class="qaform quiznick"><input name="qname" placeholder="你的暱稱（排行榜用）" maxlength="20" value="${nick}"></form>`}${rows}<div class="pollmeta">共 ${answers.length} 人作答${done ? (mine === Number(p.answer) ? " · 🎉 答對了，+100 分" : " · 已作答，不可更改") : " · 選一個答案作答，作答後不可更改"}</div>${boardHTML}</div>`;
+}
+function bindSlido(root, id){
+  root.querySelectorAll("[data-vote]").forEach(b=> b.onclick = ()=>dbVote(id, Number(b.dataset.vote)));
+  const wf = root.querySelector(".wcform");
+  if (wf) wf.onsubmit = e=>{ e.preventDefault(); const t = e.target.wtext.value.trim(); if(!t) return; e.target.wtext.value = ""; dbWord(id, t); };
+  root.querySelectorAll("[data-quiz]").forEach(b=> b.onclick = ()=>{
+    const nameInput = root.querySelector(".quiznick input");
+    const name = (nameInput?.value || localStorage.getItem("author") || "匿名").trim() || "匿名";
+    localStorage.setItem("author", name);
+    dbQuizAnswer(id, Number(b.dataset.quiz), name);
+  });
+}
 
 /* ---------- helpers ---------- */
 const esc = s => { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
@@ -559,6 +727,7 @@ function cardHTML(p){
       ${p.body?`<div class="text">${esc(p.body)}</div>`:""}
     </div>
     ${mediaHTML(p)}
+    ${p.type==="poll" ? pollHTML(p) : p.type==="qa" ? qaHTML(p) : p.type==="wordcloud" ? wordcloudHTML(p) : p.type==="quiz" ? quizHTML(p) : ""}
     <div class="body" style="padding-top:4px">
       ${p.fileName?`<div class="linkbox">📎 <a href="https://drive.google.com/file/d/${esc(p.driveId||"")}/view" target="_blank" rel="noopener">${esc(p.fileName)}</a></div>`:""}
       ${p.link?`<div class="linkbox">🔗 <a href="${esc(p.link)}" target="_blank" rel="noopener">${hasMedia ? esc(domainOf(p.link) || p.link) : esc(p.link)}</a></div>`:""}
@@ -595,6 +764,12 @@ function bindCards(root){
     const c2 = card.querySelector(".act-comment2"); if (c2) c2.onclick = ()=>{ box.hidden = false; if (currentUser) box.querySelector("input")?.focus(); else doLogin(); };
     const cf = card.querySelector(".cform");
     if (cf) cf.onsubmit = e=>{ e.preventDefault(); const t = e.target.ctext.value.trim(); if(!t) return; if (!useFirebase) { dbComment(id, { author: ($("fAuthor").value || localStorage.getItem("author") || "匿名"), text: t }); return; } if (boardCommentsLogin && !currentUser) { doLogin(); return; } dbComment(id, { author: currentUser ? (currentUser.displayName || currentUser.email || "已登入使用者") : ($("fAuthor").value || localStorage.getItem("author") || "匿名"), uid: currentUser?.uid || "", device: deviceLabel(), text: t }); };
+    bindSlido(card, id);
+    const qf = card.querySelector(".qaform:not(.wcform):not(.quiznick)");
+    if (qf) qf.onsubmit = e=>{ e.preventDefault(); const t = e.target.qtext.value.trim(); if(!t) return; const p = posts.find(x=>x.id===id); dbQuestions(id, [...(p.questions||[]), { text:t, likes:0, answered:false, ts:Date.now() }]); };
+    card.querySelectorAll("[data-qlike]").forEach(b=> b.onclick = ()=>{ const p = posts.find(x=>x.id===id); const qs = [...(p.questions||[])]; const i = Number(b.dataset.qlike); if (qs[i]) { qs[i] = { ...qs[i], likes:(qs[i].likes||0)+1 }; dbQuestions(id, qs); } });
+    card.querySelectorAll("[data-qans]").forEach(b=> b.onclick = ()=>{ const p = posts.find(x=>x.id===id); const qs = [...(p.questions||[])]; const i = Number(b.dataset.qans); if (qs[i]) { qs[i] = { ...qs[i], answered:!qs[i].answered }; dbQuestions(id, qs); } });
+    card.querySelectorAll("[data-qdel]").forEach(b=> b.onclick = ()=>{ const p = posts.find(x=>x.id===id); const qs = [...(p.questions||[])]; qs.splice(Number(b.dataset.qdel),1); dbQuestions(id, qs); });
     const lc = card.querySelector(".loginToComment");
     if (lc) lc.onclick = e=>{ e.preventDefault(); doLogin(); };
   });
@@ -918,9 +1093,41 @@ renderHome();
 
 /* ---------- composer (Padlet-style: one window, paste & post) ---------- */
 const overlay = $("overlay");
-let driveAttach = null, urlTool = "link", editingId = null;
+let driveAttach = null, urlTool = "link", editingId = null, postType = "";
 const DEFAULT_STATUS = "新增 圖片、影片、音頻、連結，或 文件。也可以把檔案拖進這個框，或直接按 Ctrl+V 貼上圖片／連結。";
-function hasContent(){ return $("fTitle").value.trim() || $("fBody").value.trim() || $("fLink").value || $("fImage").value || $("fYoutube").value || $("fAudio").value || driveAttach; }
+function pollOptionValues(){ return [...document.querySelectorAll("#pollOpts .orow input:not([type=radio])")].map(i=>i.value.trim()).filter(Boolean); }
+function hasContent(){
+  if (postType === "poll") return $("fTitle").value.trim() && pollOptionValues().length >= 2;
+  if (postType === "qa" || postType === "wordcloud") return $("fTitle").value.trim();
+  if (postType === "quiz") return $("fTitle").value.trim() && pollOptionValues().length >= 2 && quizAnswerIndex() >= 0;
+  return $("fTitle").value.trim() || $("fBody").value.trim() || $("fLink").value || $("fImage").value || $("fYoutube").value || $("fAudio").value || driveAttach;
+}
+function quizAnswerIndex(){
+  const rows = [...document.querySelectorAll("#pollOpts .orow")];
+  let idx = -1, pos = -1;
+  rows.forEach(r=>{ const v = r.querySelector("input[type=text],input:not([type=radio])").value.trim(); if (v) pos++; if (r.querySelector("input[type=radio]")?.checked) idx = v ? pos : -2; });
+  return idx;
+}
+function renderPollOpts(values, answer){
+  const box = $("pollOpts");
+  const vals = values && values.length ? values : ["",""];
+  const isQuiz = postType === "quiz";
+  box.innerHTML = (isQuiz ? `<div class="pollmeta">點選左邊圓圈標記正確答案</div>` : "") + vals.map((v,i)=>`<div class="orow">${isQuiz ? `<input type="radio" name="quizAnswer" ${Number(answer)===i?"checked":""} title="正確答案" style="flex:0 0 auto;width:20px">` : ""}<input placeholder="選項 ${i+1}" value="${esc(v)}" maxlength="60"><button type="button" data-delopt="${i}" title="刪除選項">✕</button></div>`).join("") + `<button type="button" id="addOptBtn">＋ 新增選項</button>`;
+  box.querySelectorAll("input[type=radio]").forEach(r=> r.addEventListener("change", refreshPublish));
+  box.querySelectorAll("input").forEach(i=> i.addEventListener("input", refreshPublish));
+  box.querySelectorAll("[data-delopt]").forEach(b=> b.onclick = ()=>{ const cur = [...box.querySelectorAll(".orow input:not([type=radio])")].map(i=>i.value); if (cur.length <= 2) return; let ans = quizAnswerIndex(); const del = Number(b.dataset.delopt); cur.splice(del,1); if (ans === del) ans = -1; else if (ans > del) ans--; renderPollOpts(cur, ans); refreshPublish(); });
+  $("addOptBtn").onclick = ()=>{ const cur = [...box.querySelectorAll(".orow input:not([type=radio])")].map(i=>i.value); if (cur.length >= 8) return; const ans = quizAnswerIndex(); cur.push(""); renderPollOpts(cur, ans); box.querySelectorAll(".orow input:not([type=radio])")[cur.length-1].focus(); };
+}
+function setPostType(t){
+  postType = t;
+  document.querySelectorAll("#typeRow button").forEach(b=> b.classList.toggle("on", b.dataset.type === t));
+  $("pollOpts").hidden = t !== "poll" && t !== "quiz";
+  if ((t === "poll" || t === "quiz") && !$("pollOpts").children.length) renderPollOpts();
+  else if (t === "poll" || t === "quiz") renderPollOpts(pollOptionValues().length ? [...document.querySelectorAll("#pollOpts .orow input:not([type=radio])")].map(i=>i.value) : ["",""], quizAnswerIndex());
+  $("fTitle").placeholder = t === "poll" ? "投票問題（例如：下週研習想學什麼？）" : t === "qa" ? "Q&A 主題（例如：對新學期有什麼問題？）" : t === "wordcloud" ? "文字雲主題（例如：用一個詞形容今天的研習）" : t === "quiz" ? "測驗題目（例如：台灣最高的山是哪一座？）" : "Subject";
+  refreshPublish();
+}
+document.querySelectorAll("#typeRow button").forEach(b=> b.onclick = ()=>setPostType(b.dataset.type));
 function refreshPublish(){ $("publishBtn").disabled = !hasContent(); }
 function refreshPreview(){
   const pv = $("attachPreview"); let html = "";
@@ -952,10 +1159,12 @@ function attachUrl(raw){
   else $("fLink").value = u;
   refreshPreview();
 }
-const openComposer = (section)=>{ overlay.classList.add("open"); $("fAuthor").value = localStorage.getItem("author") || ""; if (typeof section === "string") $("fSection").value = section; $("composerBoardName").textContent = $("boardTitle").textContent; refreshPublish(); setTimeout(()=>$("fTitle").focus(), 50); };
+const openComposer = (section)=>{ if (!editingId) setPostType(""); overlay.classList.add("open"); $("fAuthor").value = localStorage.getItem("author") || ""; if (typeof section === "string") $("fSection").value = section; $("composerBoardName").textContent = $("boardTitle").textContent; refreshPublish(); setTimeout(()=>$("fTitle").focus(), 50); };
 const closeComposer = ()=>{ overlay.classList.remove("open"); if (editingId) { editingId = null; $("publishBtn").textContent = "發布"; ["fSection","fTitle","fBody","fLink","fImage","fYoutube","fAudio","fFile"].forEach(id=>$(id).value=""); driveAttach = null; $("uploadStatus").textContent = DEFAULT_STATUS; refreshPreview(); } };
 function openEditComposer(p){
   editingId = p.id;
+  setPostType(p.type || "");
+  if (p.type === "poll" || p.type === "quiz") renderPollOpts(p.options || [], p.answer);
   $("fTitle").value = p.title || ""; $("fBody").value = p.body || "";
   $("fSection").value = p.section || ""; $("fAuthor").value = p.author || "";
   $("fLink").value = p.link || ""; $("fYoutube").value = p.youtube || ""; $("fAudio").value = p.audio || "";
@@ -1006,9 +1215,10 @@ az.addEventListener("drop", e=>{ e.preventDefault(); az.classList.remove("drag")
 $("publishBtn").onclick = async ()=>{
   if (!hasContent()) return;
   const author = $("fAuthor").value.trim(); localStorage.setItem("author", author);
-  const data = { author, section: $("fSection").value.trim(), title: $("fTitle").value.trim(), body: $("fBody").value.trim(), link: $("fLink").value.trim(), imageUrl: $("fImage").value.trim(), youtube: $("fYoutube").value.trim(), audio: $("fAudio").value.trim(), color: pickedColor, driveId: driveAttach?.id || "", fileName: driveAttach?.name || "", fileMime: driveAttach?.mime || "" };
+  const data = { author, section: $("fSection").value.trim(), title: $("fTitle").value.trim(), body: $("fBody").value.trim(), link: $("fLink").value.trim(), imageUrl: $("fImage").value.trim(), youtube: $("fYoutube").value.trim(), audio: $("fAudio").value.trim(), color: pickedColor, driveId: driveAttach?.id || "", fileName: driveAttach?.name || "", fileMime: driveAttach?.mime || "", type: postType, options: (postType === "poll" || postType === "quiz") ? pollOptionValues() : [], answer: postType === "quiz" ? quizAnswerIndex() : -1 };
   if (editingId) { await dbUpdate(editingId, data); editingId = null; $("publishBtn").textContent = "發布"; }
-  else await dbAdd({ ...data, likes: 0, comments: [] });
+  else await dbAdd({ ...data, likes: 0, comments: [], votes: {}, questions: [], words: [], answers: [] });
+  setPostType(""); $("pollOpts").innerHTML = "";
   ["fSection","fTitle","fBody","fLink","fImage","fYoutube","fAudio","fFile"].forEach(id=>$(id).value="");
   driveAttach = null; $("uploadStatus").textContent = DEFAULT_STATUS; refreshPreview();
   closeComposer();
@@ -1044,7 +1254,43 @@ function toggleCaption(){
   if (btn) btn.style.display = captionHidden ? "" : "none";
 }
 const slidesEl = $("slides");
+function qrBoxHTML(p, big, hint){
+  const src = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(slideUrl(p));
+  return `<div class="slido-qr${big ? " big" : ""}"><img src="${src}" alt="掃描參與 QR Code"><div class="qrt">📱 掃描參與</div><div class="qrs">${esc(hint)}</div></div>`;
+}
+function quizResultHTML(p){
+  const opts = p.options || [], answers = p.answers || [];
+  const rows = opts.map((o,i)=>{
+    const n = answers.filter(a=>Number(a.choice)===i).length;
+    const pct = answers.length ? Math.round(n/answers.length*100) : 0;
+    const ok = i === Number(p.answer);
+    return `<div class="pollbtn${ok ? " correct" : ""}" style="font-size:21px;padding:15px 17px"><span class="bar" style="width:${pct}%"></span><span class="lab"><span>${ok ? "✅ " : ""}${esc(o)}</span><span>${n} 人 · ${pct}%</span></span></div>`;
+  }).join("");
+  const board = [...answers].sort((a,b)=> (b.score||0)-(a.score||0) || (a.ts||0)-(b.ts||0)).slice(0,10);
+  const boardHTML = board.length ? `<div class="board"><h4>🏆 排行榜</h4><ol>${board.map(a=>`<li>${esc(a.name||"匿名")} — ${a.score||0} 分${a.correct ? " ✅" : ""}</li>`).join("")}</ol></div>` : "";
+  return `<div class="quizbox"><span class="typebadge">🏆 測驗結果</span>${rows}<div class="pollmeta">共 ${answers.length} 人作答</div>${boardHTML}</div>`;
+}
 function slideHTML(p){
+  if (p.type === "poll" || p.type === "qa" || p.type === "wordcloud" || p.type === "quiz") {
+    const head = `<div class="slido-head">${p.section ? `<div style="font-size:15px;opacity:.75">${esc(p.section)}</div>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<div class="text">${esc(p.body)}</div>` : ""}</div>`;
+    const foot = `<div style="margin-top:14px;font-size:15px;opacity:.8">${esc(p.author || "匿名")} · ${relTime(p.ts)}</div>`;
+    const wrap = inner => `<div class="slidecard slido-slide" style="background:${esc(p.color || "#ffffff")}">${head}${inner}${foot}</div>`;
+    /* 投票 / 文字雲：同頁版——左側結果即時呈現，右側 QR 掃描參與 */
+    if (p.type === "poll" || p.type === "wordcloud") {
+      const hint = p.type === "poll" ? "掃描後點選項投票，結果即時出現在左邊" : "掃描後輸入一個詞或短句，文字雲即時長大";
+      return wrap(`<div class="slido-cols"><div class="slido-main">${p.type === "poll" ? pollHTML(p, true) : wordcloudHTML(p, true)}</div>${qrBoxHTML(p, false, hint)}</div>`);
+    }
+    /* 測驗 / Q&A：兩頁版——第一頁題目＋大 QR，下一張顯示結果 */
+    if (p._part === "result") {
+      return wrap(`<div class="slido-cols"><div class="slido-main">${p.type === "quiz" ? quizResultHTML(p) : qaHTML(p, true)}</div></div>`);
+    }
+    const letters = ["A","B","C","D","E","F","G","H"];
+    const left = p.type === "quiz"
+      ? `<div class="slido-opts">${(p.options || []).map((o,i)=>`<div class="slido-opt">${letters[i] || i+1}. ${esc(o)}</div>`).join("")}</div><div class="slido-count">已有 ${(p.answers || []).length} 人作答</div>`
+      : `<div class="slido-count">已有 ${(p.questions || []).length} 則提問</div><div class="text" style="margin-top:8px">掃描右邊 QR Code，匿名提出你的問題；下一張一起看大家問了什麼。</div>`;
+    const hint = p.type === "quiz" ? "掃描後填暱稱、選答案作答，下一張公布結果與排行榜" : "掃描後匿名提問，下一張一起討論";
+    return wrap(`<div class="slido-cols"><div class="slido-main">${left}</div>${qrBoxHTML(p, true, hint)}</div>`);
+  }
   const media = mediaHTML(p.imageUrl ? { ...p, imageUrl: p.imageUrl.replace("sz=w1200", "sz=w1920") } : p);
   const counts = `<div style="margin-top:12px;color:var(--muted);font-size:14px">❤ ${p.likes || 0} · 💬 ${(p.comments || []).length}</div>`;
   const fileBox = p.fileName ? `<div style="margin-top:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 11px">📎 <a href="https://drive.google.com/file/d/${esc(p.driveId || "")}/view" target="_blank" rel="noopener" style="color:#0b57d0">${esc(p.fileName)}</a></div>` : "";
@@ -1082,10 +1328,14 @@ function fitSlide(){
   const s = Math.min(1, (st.clientHeight - 8) / r.height, (st.clientWidth - 8) / r.width);
   if (s < 1) card.style.transform = `scale(${s})`;
 }
+/* 測驗/Q&A 在簡報中自動多一頁結果（題目頁 → 結果頁），其餘一卡一頁 */
+function slideEntries(){
+  return visiblePosts().flatMap(p => (p.type === "quiz" || p.type === "qa") ? [{ ...p, _part: "main" }, { ...p, _part: "result" }] : [p]);
+}
 function rebuildSlides(){
-  const curId = slideList[slideIdx]?.id;
-  slideList = visiblePosts();
-  if (curId) { const i = slideList.findIndex(p => p.id === curId); if (i >= 0) slideIdx = i; }
+  const cur = slideList[slideIdx];
+  slideList = slideEntries();
+  if (cur) { const i = slideList.findIndex(p => p.id === cur.id && (p._part || "main") === (cur._part || "main")); if (i >= 0) slideIdx = i; }
   if (slideIdx >= slideList.length) slideIdx = Math.max(0, slideList.length - 1);
   showSlide();
 }
@@ -1094,13 +1344,14 @@ function showSlide(){
   if (!slideList.length) { stage.innerHTML = `<div style="font-size:18px;opacity:.8">這面牆還沒有貼文可以簡報</div>`; $("slideCounter").textContent = "0 / 0"; $("filmstrip").innerHTML = ""; return; }
   const p = slideList[slideIdx];
   stage.innerHTML = slideHTML(p);
+  bindSlido(stage, p.id);
   const ytid = ytId(p.youtube || "");
   const amb = p.imageUrl || (ytid ? `https://i.ytimg.com/vi/${ytid}/hqdefault.jpg` : "");
   $("ambBg").style.backgroundImage = amb ? `url("${amb}")` : "none";
   stage.querySelectorAll("img").forEach(im => { im.onload = fitSlide; });
   requestAnimationFrame(fitSlide); setTimeout(fitSlide, 350);
   $("slideCounter").textContent = `${slideIdx + 1} / ${slideList.length}`;
-  $("filmstrip").innerHTML = slideList.map((s, i) => `<button class="thumb ${i === slideIdx ? "cur" : ""}" data-i="${i}" type="button">${s.imageUrl ? `<img src="${esc(s.imageUrl)}" alt="">` : esc(s.title || s.body || "（無標題）")}</button>`).join("");
+  $("filmstrip").innerHTML = slideList.map((s, i) => `<button class="thumb ${i === slideIdx ? "cur" : ""}" data-i="${i}" type="button">${s.imageUrl && s._part !== "result" ? `<img src="${esc(s.imageUrl)}" alt="">` : esc((s.title || s.body || "（無標題）") + (s._part === "result" ? "（結果）" : ""))}</button>`).join("");
   $("filmstrip").querySelectorAll(".thumb").forEach(t => t.onclick = () => { if (!following) goSlide(+t.dataset.i); });
   /* center the current thumbnail by scrolling ONLY the filmstrip container;
      scrollIntoView also scrolls the whole slideshow overlay sideways */
@@ -1125,7 +1376,7 @@ function enterFullscreen(){
   } catch (_) {}
 }
 function openSlideshow(startPostId){
-  slideList = visiblePosts();
+  slideList = slideEntries();
   if (!slideList.length) return alert("這面牆還沒有貼文，先貼一張再來簡報吧");
   slideIdx = 0;
   if (startPostId) { const i = slideList.findIndex(p => p.id === startPostId); if (i >= 0) slideIdx = i; }
@@ -1192,6 +1443,7 @@ function fitPreview(){
 }
 function openPreview(p){
   $("previewStage").innerHTML = slideHTML(p);
+  bindSlido($("previewStage"), p.id);
   $("cardPreview").classList.add("open");
   $("previewStage").querySelectorAll("img").forEach(im => { im.onload = fitPreview; });
   requestAnimationFrame(fitPreview); setTimeout(fitPreview, 350);
@@ -1245,7 +1497,7 @@ $("qrBtn").onclick = () => { const q = $("qrPanel"); q.hidden = !q.hidden; if (!
 /* Export the whole slideshow as a PDF through the browser print dialog:
    one landscape A4 page per slide, title + image + body line. */
 $("pdfBtn").onclick = () => {
-  const list = slideList.length ? slideList : visiblePosts();
+  const list = (slideList.length ? slideList : visiblePosts()).filter(p => p._part !== "result");
   if (!list.length) return alert("這面牆還沒有貼文可以匯出");
   const area = $("printArea");
   area.innerHTML = list.map((p, i) => `<section class="printslide">
@@ -1288,7 +1540,8 @@ function updateSpotlightUI(){
 }
 function followPresent(){
   if (!presentState) return;
-  let i = slideList.findIndex(p => p.id === presentState.postId);
+  let i = slideList.findIndex(p => p.id === presentState.postId && (p._part || "main") === (presentState.part || "main"));
+  if (i < 0) i = slideList.findIndex(p => p.id === presentState.postId);
   if (i < 0) i = presentState.index || 0;
   if (i !== slideIdx) { slideIdx = Math.max(0, Math.min(slideList.length - 1, i)); }
   showSlide();
@@ -1301,7 +1554,7 @@ function queuePresentWrite(){
 }
 async function writePresent(){
   const p = slideList[slideIdx]; if (!p) return;
-  await setDoc(doc(db, "boards", boardId), { present: { active: true, index: slideIdx, postId: p.id, by: currentUser.uid, name: currentUser.displayName || "老師", ts: Date.now() } }, { merge: true });
+  await setDoc(doc(db, "boards", boardId), { present: { active: true, index: slideIdx, postId: p.id, part: p._part || "main", by: currentUser.uid, name: currentUser.displayName || "老師", ts: Date.now() } }, { merge: true });
 }
 async function startSpotlight(){
   presenting = true;
