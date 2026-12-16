@@ -258,26 +258,26 @@
   .thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
   .thumb.cur{border-color:#facc15}
   .qrpanel{position:absolute;right:18px;top:60px;background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;font-size:13px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:5}
-  /* Slido 簡報混搭版式：投票/文字雲同頁左結果右 QR；測驗/Q&A 兩頁（題目+大 QR → 結果） */
-  .slidecard.slido-slide{width:min(1280px,94vw);max-height:88dvh;overflow:auto}
-  .slido-head h3{font-size:38px;line-height:1.35;margin:6px 0 4px}
-  .slido-cols{display:flex;gap:28px;align-items:flex-start;margin-top:14px}
-  .slido-main{flex:1;min-width:0}
-  .slido-qr{flex:0 0 300px;text-align:center;background:#f8fafc;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:20px 16px}
-  .slido-qr img{width:260px;height:260px;max-width:100%}
-  .slido-qr.big{flex-basis:400px}
-  .slido-qr.big img{width:350px;height:350px}
-  .slido-qr .qrt{font-size:21px;font-weight:700;margin-top:10px}
-  .slido-qr .qrs{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.55}
-  .slido-opts{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-  .slido-opt{font-size:24px;font-weight:600;background:rgba(0,0,0,.04);border-radius:12px;padding:16px 18px}
-  .slido-count{font-size:20px;font-weight:700;margin-top:16px}
+  /* 互動卡簡報混搭版式：投票/文字雲同頁左結果右 QR；測驗/Q&A 兩頁（題目+大 QR → 結果） */
+  .slidecard.interactive-slide{width:min(1280px,94vw);max-height:88dvh;overflow:auto}
+  .interactive-head h3{font-size:38px;line-height:1.35;margin:6px 0 4px}
+  .interactive-cols{display:flex;gap:28px;align-items:flex-start;margin-top:14px}
+  .interactive-main{flex:1;min-width:0}
+  .interactive-qr{flex:0 0 300px;text-align:center;background:#f8fafc;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:20px 16px}
+  .interactive-qr img{width:260px;height:260px;max-width:100%}
+  .interactive-qr.big{flex-basis:400px}
+  .interactive-qr.big img{width:350px;height:350px}
+  .interactive-qr .qrt{font-size:21px;font-weight:700;margin-top:10px}
+  .interactive-qr .qrs{font-size:16px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .interactive-opts{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .interactive-opt{font-size:24px;font-weight:600;background:rgba(0,0,0,.04);border-radius:12px;padding:16px 18px}
+  .interactive-count{font-size:20px;font-weight:700;margin-top:16px}
   @media (orientation:portrait) and (max-width:820px){
-    .slido-cols{flex-direction:column;align-items:stretch}
-    .slido-qr,.slido-qr.big{flex:none}
-    .slido-qr img,.slido-qr.big img{width:190px;height:190px}
-    .slido-head h3{font-size:27px}
-    .slido-opt{font-size:19px;padding:12px 14px}
+    .interactive-cols{flex-direction:column;align-items:stretch}
+    .interactive-qr,.interactive-qr.big{flex:none}
+    .interactive-qr img,.interactive-qr.big img{width:190px;height:190px}
+    .interactive-head h3{font-size:27px}
+    .interactive-opt{font-size:19px;padding:12px 14px}
   }
   /* ---------- Card slideshow preview ---------- */
   .preview{position:fixed;inset:0;background:rgba(5,10,20,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:65;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
@@ -301,7 +301,7 @@
     .printslide .pfoot{font-size:10pt;color:#64748b;margin-top:3mm}
   }
 
-  /* Slido poll / QA */
+  /* 互動卡 poll / QA */
   .typerow{display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap}
   .typerow button{background:rgba(0,0,0,.05);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px}
   .typerow button.on{background:#111827;color:#fff;font-weight:700}
@@ -404,6 +404,7 @@
         <div class="feature"><b>📽 簡報＋聚光燈</b><span>一鍵把牆面變成全螢幕簡報；老師翻頁，學生的畫面自動同步跟隨。</span></div>
         <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
         <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
+        <div class="feature"><b>📊 互動卡</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR 掃描即時參與，學生免登入就能作答、提問。</span></div>
       </div>
       <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
     </div>
@@ -681,7 +682,7 @@ function quizHTML(p, big){
   const nick = esc(localStorage.getItem("author") || "");
   return `<div class="quizbox"><span class="typebadge">🏆 測驗</span>${done ? "" : `<form class="qaform quiznick"><input name="qname" placeholder="你的暱稱（排行榜用）" maxlength="20" value="${nick}"></form>`}${rows}<div class="pollmeta">共 ${answers.length} 人作答${done ? (mine === Number(p.answer) ? " · 🎉 答對了，+100 分" : " · 已作答，不可更改") : " · 選一個答案作答，作答後不可更改"}</div>${boardHTML}</div>`;
 }
-function bindSlido(root, id){
+function bindInteractive(root, id){
   root.querySelectorAll("[data-vote]").forEach(b=> b.onclick = ()=>dbVote(id, Number(b.dataset.vote)));
   const wf = root.querySelector(".wcform");
   if (wf) wf.onsubmit = e=>{ e.preventDefault(); const t = e.target.wtext.value.trim(); if(!t) return; e.target.wtext.value = ""; dbWord(id, t); };
@@ -764,7 +765,7 @@ function bindCards(root){
     const c2 = card.querySelector(".act-comment2"); if (c2) c2.onclick = ()=>{ box.hidden = false; if (currentUser) box.querySelector("input")?.focus(); else doLogin(); };
     const cf = card.querySelector(".cform");
     if (cf) cf.onsubmit = e=>{ e.preventDefault(); const t = e.target.ctext.value.trim(); if(!t) return; if (!useFirebase) { dbComment(id, { author: ($("fAuthor").value || localStorage.getItem("author") || "匿名"), text: t }); return; } if (boardCommentsLogin && !currentUser) { doLogin(); return; } dbComment(id, { author: currentUser ? (currentUser.displayName || currentUser.email || "已登入使用者") : ($("fAuthor").value || localStorage.getItem("author") || "匿名"), uid: currentUser?.uid || "", device: deviceLabel(), text: t }); };
-    bindSlido(card, id);
+    bindInteractive(card, id);
     const qf = card.querySelector(".qaform:not(.wcform):not(.quiznick)");
     if (qf) qf.onsubmit = e=>{ e.preventDefault(); const t = e.target.qtext.value.trim(); if(!t) return; const p = posts.find(x=>x.id===id); dbQuestions(id, [...(p.questions||[]), { text:t, likes:0, answered:false, ts:Date.now() }]); };
     card.querySelectorAll("[data-qlike]").forEach(b=> b.onclick = ()=>{ const p = posts.find(x=>x.id===id); const qs = [...(p.questions||[])]; const i = Number(b.dataset.qlike); if (qs[i]) { qs[i] = { ...qs[i], likes:(qs[i].likes||0)+1 }; dbQuestions(id, qs); } });
@@ -1256,7 +1257,7 @@ function toggleCaption(){
 const slidesEl = $("slides");
 function qrBoxHTML(p, big, hint){
   const src = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(slideUrl(p));
-  return `<div class="slido-qr${big ? " big" : ""}"><img src="${src}" alt="掃描參與 QR Code"><div class="qrt">📱 掃描參與</div><div class="qrs">${esc(hint)}</div></div>`;
+  return `<div class="interactive-qr${big ? " big" : ""}"><img src="${src}" alt="掃描參與 QR Code"><div class="qrt">📱 掃描參與</div><div class="qrs">${esc(hint)}</div></div>`;
 }
 function quizResultHTML(p){
   const opts = p.options || [], answers = p.answers || [];
@@ -1272,24 +1273,24 @@ function quizResultHTML(p){
 }
 function slideHTML(p){
   if (p.type === "poll" || p.type === "qa" || p.type === "wordcloud" || p.type === "quiz") {
-    const head = `<div class="slido-head">${p.section ? `<div style="font-size:15px;opacity:.75">${esc(p.section)}</div>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<div class="text">${esc(p.body)}</div>` : ""}</div>`;
+    const head = `<div class="interactive-head">${p.section ? `<div style="font-size:15px;opacity:.75">${esc(p.section)}</div>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}${p.body ? `<div class="text">${esc(p.body)}</div>` : ""}</div>`;
     const foot = `<div style="margin-top:14px;font-size:15px;opacity:.8">${esc(p.author || "匿名")} · ${relTime(p.ts)}</div>`;
-    const wrap = inner => `<div class="slidecard slido-slide" style="background:${esc(p.color || "#ffffff")}">${head}${inner}${foot}</div>`;
+    const wrap = inner => `<div class="slidecard interactive-slide" style="background:${esc(p.color || "#ffffff")}">${head}${inner}${foot}</div>`;
     /* 投票 / 文字雲：同頁版——左側結果即時呈現，右側 QR 掃描參與 */
     if (p.type === "poll" || p.type === "wordcloud") {
       const hint = p.type === "poll" ? "掃描後點選項投票，結果即時出現在左邊" : "掃描後輸入一個詞或短句，文字雲即時長大";
-      return wrap(`<div class="slido-cols"><div class="slido-main">${p.type === "poll" ? pollHTML(p, true) : wordcloudHTML(p, true)}</div>${qrBoxHTML(p, false, hint)}</div>`);
+      return wrap(`<div class="interactive-cols"><div class="interactive-main">${p.type === "poll" ? pollHTML(p, true) : wordcloudHTML(p, true)}</div>${qrBoxHTML(p, false, hint)}</div>`);
     }
     /* 測驗 / Q&A：兩頁版——第一頁題目＋大 QR，下一張顯示結果 */
     if (p._part === "result") {
-      return wrap(`<div class="slido-cols"><div class="slido-main">${p.type === "quiz" ? quizResultHTML(p) : qaHTML(p, true)}</div></div>`);
+      return wrap(`<div class="interactive-cols"><div class="interactive-main">${p.type === "quiz" ? quizResultHTML(p) : qaHTML(p, true)}</div></div>`);
     }
     const letters = ["A","B","C","D","E","F","G","H"];
     const left = p.type === "quiz"
-      ? `<div class="slido-opts">${(p.options || []).map((o,i)=>`<div class="slido-opt">${letters[i] || i+1}. ${esc(o)}</div>`).join("")}</div><div class="slido-count">已有 ${(p.answers || []).length} 人作答</div>`
-      : `<div class="slido-count">已有 ${(p.questions || []).length} 則提問</div><div class="text" style="margin-top:8px">掃描右邊 QR Code，匿名提出你的問題；下一張一起看大家問了什麼。</div>`;
+      ? `<div class="interactive-opts">${(p.options || []).map((o,i)=>`<div class="interactive-opt">${letters[i] || i+1}. ${esc(o)}</div>`).join("")}</div><div class="interactive-count">已有 ${(p.answers || []).length} 人作答</div>`
+      : `<div class="interactive-count">已有 ${(p.questions || []).length} 則提問</div><div class="text" style="margin-top:8px">掃描右邊 QR Code，匿名提出你的問題；下一張一起看大家問了什麼。</div>`;
     const hint = p.type === "quiz" ? "掃描後填暱稱、選答案作答，下一張公布結果與排行榜" : "掃描後匿名提問，下一張一起討論";
-    return wrap(`<div class="slido-cols"><div class="slido-main">${left}</div>${qrBoxHTML(p, true, hint)}</div>`);
+    return wrap(`<div class="interactive-cols"><div class="interactive-main">${left}</div>${qrBoxHTML(p, true, hint)}</div>`);
   }
   const media = mediaHTML(p.imageUrl ? { ...p, imageUrl: p.imageUrl.replace("sz=w1200", "sz=w1920") } : p);
   const counts = `<div style="margin-top:12px;color:var(--muted);font-size:14px">❤ ${p.likes || 0} · 💬 ${(p.comments || []).length}</div>`;
@@ -1344,7 +1345,7 @@ function showSlide(){
   if (!slideList.length) { stage.innerHTML = `<div style="font-size:18px;opacity:.8">這面牆還沒有貼文可以簡報</div>`; $("slideCounter").textContent = "0 / 0"; $("filmstrip").innerHTML = ""; return; }
   const p = slideList[slideIdx];
   stage.innerHTML = slideHTML(p);
-  bindSlido(stage, p.id);
+  bindInteractive(stage, p.id);
   const ytid = ytId(p.youtube || "");
   const amb = p.imageUrl || (ytid ? `https://i.ytimg.com/vi/${ytid}/hqdefault.jpg` : "");
   $("ambBg").style.backgroundImage = amb ? `url("${amb}")` : "none";
@@ -1443,7 +1444,7 @@ function fitPreview(){
 }
 function openPreview(p){
   $("previewStage").innerHTML = slideHTML(p);
-  bindSlido($("previewStage"), p.id);
+  bindInteractive($("previewStage"), p.id);
   $("cardPreview").classList.add("open");
   $("previewStage").querySelectorAll("img").forEach(im => { im.onload = fitPreview; });
   requestAnimationFrame(fitPreview); setTimeout(fitPreview, 350);
