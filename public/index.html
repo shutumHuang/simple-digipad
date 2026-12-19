@@ -330,7 +330,7 @@
     .printslide .pfoot{font-size:10pt;color:#64748b;margin-top:3mm}
   }
 
-  /* 互動卡 poll / QA */
+  /* poll / QA */
   .typerow{display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap}
   .typerow button{background:rgba(0,0,0,.05);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px}
   .typerow button.on{background:#111827;color:#fff;font-weight:700}
@@ -360,6 +360,39 @@
   .board{margin-top:10px;background:rgba(0,0,0,.04);border-radius:12px;padding:10px 14px}
   .board h4{margin:0 0 6px;font-size:15px}
   .board ol{margin:0;padding-left:22px;line-height:1.7}
+
+  /* 競賽模式 */
+  .gameoverlay{position:fixed;inset:0;background:#111827;z-index:80;display:none;color:#fff;overflow:auto}
+  .gameoverlay.open{display:block}
+  .gamewrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  .gamehead{display:flex;gap:10px;align-items:center}
+  .gamehead h2{margin:0;font-size:28px}
+  .gamecard{background:#fff;color:#1f2937;border-radius:20px;padding:22px;margin-top:16px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .gamecard h3{font-size:clamp(26px,4vw,42px);line-height:1.35;margin:6px 0 14px;text-align:center}
+  .gamepin{font-size:clamp(54px,10vw,96px);font-weight:900;letter-spacing:.12em;text-align:center;line-height:1.1}
+  .gamejoin{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+  .gamejoin img{width:240px;height:240px}
+  .gameplayers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .gameplayers span{background:#eef2ff;border-radius:999px;padding:7px 14px;font-weight:700}
+  .gameplayers button{background:#fee2e2;color:#991b1b;border-radius:999px;padding:2px 8px;margin-left:6px}
+  .gameopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:640px){.gameopts{grid-template-columns:1fr}}
+  .gameopt{border:0;border-radius:16px;padding:22px 18px;font-size:clamp(20px,3vw,28px);font-weight:800;color:#fff;text-align:left;min-height:92px}
+  .gameopt:nth-child(1){background:#dc2626}.gameopt:nth-child(2){background:#2563eb}.gameopt:nth-child(3){background:#d97706}.gameopt:nth-child(4){background:#16a34a}
+  .gameopt:nth-child(5){background:#7c3aed}.gameopt:nth-child(6){background:#0891b2}.gameopt:nth-child(7){background:#db2777}.gameopt:nth-child(8){background:#475569}
+  .gameopt:disabled{opacity:.55}.gameopt.correct{outline:6px solid #22c55e;opacity:1}.gameopt.mine{outline:6px solid #111827}
+  .gamebar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .gamebar button,.gamebtn{background:#facc15;color:#111827;font-weight:800;border-radius:999px;padding:13px 24px;font-size:18px}
+  .gamebar button.ghost2{background:rgba(255,255,255,.14);color:#fff}
+  .gametimer{font-size:44px;font-weight:900;text-align:center}
+  .gameinput{font-size:22px;padding:13px 16px;border:2px solid #d1d5db;border-radius:14px;text-align:center;max-width:100%}
+  .gameform{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .gameform select{font-size:18px;padding:12px;border-radius:12px}
+  .gameboard{max-width:640px;margin:10px auto;font-size:22px;line-height:1.9}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:24px 0;text-align:center}
+  .podium div{background:#fef9c3;border-radius:16px 16px 0 0;padding:16px 12px;min-width:110px;font-weight:800}
+  .podium .p1{min-height:190px;font-size:28px}.podium .p2{min-height:140px}.podium .p3{min-height:105px}
+  .gamemeta{text-align:center;color:#6b7280;font-size:17px}
   .typebadge{display:inline-block;background:#fef9c3;color:#713f12;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:4px}
 </style>
 </head>
@@ -386,6 +419,7 @@
       <option value="asc">最舊在前</option>
     </select>
     <button class="ghost" id="slidesBtn" type="button">▶ 簡報</button>
+    <button class="ghost" id="gameBtn" type="button">🏆 競賽</button>
     <button class="ghost" id="appearanceBtn" type="button">🎨 外觀</button>
   </div>
 </header>
@@ -426,6 +460,7 @@
       <div class="homecta">
         <button id="homeLoginBtn" type="button">以 Google 登入</button>
         <a class="homedemo" href="?board=demo">先看看示範牆 →</a>
+        <button class="homedemo" id="gameHomeBtn" type="button" style="border:0;cursor:pointer;font:inherit">🏆 輸入 PIN 加入競賽</button>
       </div>
       <div class="featuregrid">
         <div class="feature"><b>📋 貼上即貼</b><span>按「＋ 張貼」後直接 Ctrl+V 貼上圖片或連結就能發布，幾乎不用打字，也能拖放檔案（存到老師的 Google Drive）。</span></div>
@@ -434,6 +469,7 @@
         <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
         <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
         <div class="feature"><b>📱 即時示範</b><span>桌面簡報時把 iPad 畫面、學習吧或 Meet 分頁嵌在投影片旁邊，翻頁不中斷；iPad 畫面用傳輸線接電腦後選 QuickTime 視窗。</span></div>
+        <div class="feature"><b>🏆 競賽模式</b><span>把同一區段的測驗卡組成一場競賽：學生掃 QR 或輸入 PIN 加入，限時作答、速度計分、即時排行榜與頒獎台。</span></div>
         <div class="feature"><b>📊 互動卡</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR 掃描即時參與，學生免登入就能作答、提問。</span></div>
       </div>
       <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
@@ -580,6 +616,11 @@
   <div class="filmstrip chrome" id="filmstrip"></div>
 </div>
 
+<div class="gameoverlay" id="gameOverlay"><div class="gamewrap">
+  <div class="gamehead"><h2>🏆 競賽模式</h2><span class="spacer"></span><button class="sbtn" id="gameClose" type="button">✕ 關閉</button></div>
+  <div id="gameBody"></div>
+</div></div>
+
 <div class="overlay" id="boardsOverlay">
   <div class="composer" role="dialog" aria-modal="true" aria-label="我的牆面">
     <div class="chead">
@@ -596,7 +637,7 @@
 <script src="drive-config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, increment, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, increment, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 const cfg = window.FIREBASE_CONFIG || {};
@@ -1714,6 +1755,171 @@ async function stopSpotlight(){
   $("spotBadge").hidden = true; $("spotBadge").textContent = "🔴 聚光燈同步中";
   if (useFirebase && currentUser) await setDoc(doc(db, "boards", boardId), { present: { active: false, by: currentUser.uid, ts: Date.now() } }, { merge: true });
 }
+
+/* ---------- 競賽模式 MVP：測驗卡組場 + PIN/QR + 同步主持 + 速度計分 ---------- */
+let game=null, gameId=null, gameBoard=null, gameRole=null, gameQs=[], gamePlayers=[], gameAnswers=[], myPlayerId=null, gameUnsubs=[], gameTick=null, gameScoring=false;
+const GAME_SHAPES=["▲","●","■","◆","★","♥","⬟","⬢"], GAME_LETTERS=["A","B","C","D","E","F","G","H"];
+function gameHostId(){ if(currentUser) return currentUser.uid; let id=localStorage.getItem("game-host-id"); if(!id){id="anon-"+Math.random().toString(36).slice(2,12);localStorage.setItem("game-host-id",id);} return id; }
+function openGame(){ $("gameOverlay").classList.add("open"); if(!gameId) renderGameSetup(); }
+function closeGame(){ $("gameOverlay").classList.remove("open"); }
+$("gameClose").onclick=closeGame;
+if($("gameBtn")) $("gameBtn").onclick=openGame;
+if($("gameHomeBtn")) $("gameHomeBtn").onclick=openGame;
+function quizCards(section){ return [...posts].filter(p=>p.type==="quiz"&&(!section||p.section===section)).reverse(); }
+function renderGameSetup(){
+  const secs=[...new Set(posts.filter(p=>p.type==="quiz").map(p=>p.section||"未分類"))];
+  const n=quizCards("").length;
+  $("gameBody").innerHTML=`<div class="gamecard"><h3>加入競賽</h3>
+    <div class="gameform"><input class="gameinput" id="gamePinInput" inputmode="numeric" maxlength="6" placeholder="輸入 6 位 PIN"><button class="gamebtn" id="gameJoinPin" type="button">加入</button></div>
+    <hr><h3>老師主持新競賽</h3>
+    ${isHome?'<p class="gamemeta">請先開啟一面有測驗卡的牆，再從牆面按「🏆 競賽」主持。</p>':`
+    <p class="gamemeta">把同一區段的測驗卡組成一場（目前共 ${n} 張測驗卡）。題目會快照複製，正確答案與公開題目分開存放。</p>
+    <div class="gameform"><label>區段 <select id="gameSection"><option value="">全部測驗卡</option>${secs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select></label>
+    <label>每題 <select id="gameDur"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option></select></label>
+    <button class="gamebtn" id="gameCreate" type="button">建立競賽</button></div>`}
+  </div>`;
+  $("gameJoinPin").onclick=()=>joinByPin($("gamePinInput").value.trim());
+  const c=$("gameCreate"); if(c) c.onclick=createGame;
+}
+async function createGame(){
+  if(!useFirebase) return alert("競賽模式需要 Firebase 同步，本機模式無法使用");
+  if(boardOwner && !isOwner()) return alert("這面牆已有牆主，請以牆主帳號登入後主持競賽");
+  const cards=quizCards($("gameSection").value);
+  if(!cards.length) return alert("這個區段還沒有測驗卡，先建立幾張「🏆 測驗」卡");
+  const dur=Number($("gameDur").value);
+  try{
+    const ref=await addDoc(collection(db,"boards",boardId,"games"),{title:$("boardTitle").textContent||"競賽",status:"lobby",pin:"",hostUid:gameHostId(),currentQuestion:0,questionCount:cards.length,durationSec:dur,revealAnswer:-1,scoredQuestions:[],createdAt:serverTimestamp()});
+    for(let i=0;i<cards.length;i++) await setDoc(doc(db,"boards",boardId,"games",ref.id,"questions",String(i)),{title:cards[i].title||"",options:cards[i].options||[],imageUrl:cards[i].imageUrl||""});
+    await setDoc(doc(db,"boards",boardId,"games",ref.id,"private","key"),{answers:cards.map(c=>Number(c.answer))});
+    let pin="";
+    for(let t=0;t<20&&!pin;t++){ const cand=String(Math.floor(100000+Math.random()*900000));
+      try{ await runTransaction(db,async tx=>{ const r=doc(db,"pinIndex",cand); const snap=await tx.get(r); if(snap.exists()) throw new Error("pin taken"); tx.set(r,{boardId,gameId:ref.id,expiresAt:Date.now()+6*3600e3}); }); pin=cand; }catch(e){} }
+    if(!pin) throw new Error("PIN 產生失敗，請再試一次");
+    await updateDoc(ref,{pin});
+    enterGame(boardId,ref.id,"host");
+  }catch(e){ alert("建立競賽失敗："+(e.message||e)); }
+}
+async function joinByPin(pin){
+  if(!/^\d{6}$/.test(pin)) return alert("請輸入 6 位數字 PIN");
+  if(!useFirebase) return alert("競賽模式需要 Firebase 同步");
+  const snap=await getDoc(doc(db,"pinIndex",pin));
+  if(!snap.exists()) return alert("找不到這場競賽，PIN 可能已過期");
+  const d=snap.data(); enterGame(d.boardId,d.gameId,"student");
+}
+function enterGame(bid,gid,role){
+  gameUnsubs.forEach(u=>u()); gameUnsubs=[]; gameBoard=bid; gameId=gid; gameRole=role; game=null; gameQs=[]; gamePlayers=[]; gameAnswers=[];
+  myPlayerId=localStorage.getItem("game-player-"+gid)||null;
+  openGame(); $("gameBody").innerHTML='<div class="gamecard"><p class="gamemeta">載入競賽中…</p></div>';
+  const base=["boards",bid,"games",gid];
+  gameUnsubs.push(onSnapshot(doc(db,...base),snap=>{ if(snap.exists()){game={id:snap.id,...snap.data()}; renderGame();} }));
+  gameUnsubs.push(onSnapshot(collection(db,...base,"questions"),snap=>{ gameQs=snap.docs.map(d=>({i:Number(d.id),...d.data()})).sort((a,b)=>a.i-b.i); renderGame(); }));
+  gameUnsubs.push(onSnapshot(collection(db,...base,"players"),snap=>{ gamePlayers=snap.docs.map(d=>({id:d.id,...d.data()})); renderGame(); }));
+  gameUnsubs.push(onSnapshot(collection(db,...base,"answers"),snap=>{ gameAnswers=snap.docs.map(d=>({id:d.id,...d.data()})); renderGame(); }));
+  clearInterval(gameTick); gameTick=setInterval(gameTimerTick,250);
+}
+function gameTimerTick(){
+  const el=$("gameTimer"); if(!game||game.status!=="question"||!game.endsAtMs) return;
+  const left=Math.max(0,Math.ceil((game.endsAtMs-Date.now())/1000));
+  if(el) el.textContent=left;
+  if(left<=0&&gameRole==="host") revealGame();
+}
+function gameRef(){ return doc(db,"boards",gameBoard,"games",gameId); }
+function sortedPlayers(){ return [...gamePlayers].sort((a,b)=>(b.score||0)-(a.score||0)||(b.correctCount||0)-(a.correctCount||0)); }
+function boardListHTML(limit){ const list=sortedPlayers().slice(0,limit||10); return list.length?`<ol class="gameboard">${list.map(p=>`<li>${esc(p.name)} — <b>${p.score||0}</b> 分（答對 ${p.correctCount||0}）</li>`).join("")}</ol>`:'<p class="gamemeta">還沒有玩家</p>'; }
+function renderGame(){
+  if(!game||!$("gameOverlay").classList.contains("open")) return;
+  const host=gameRole==="host", q=gameQs[game.currentQuestion], mine=myPlayerId?gamePlayers.find(p=>p.id===myPlayerId):null;
+  const joinUrl=location.origin+location.pathname+"?board="+encodeURIComponent(gameBoard)+"&game="+encodeURIComponent(gameId);
+  let h="";
+  if(game.status==="lobby"){
+    h=`<div class="gamecard"><p class="gamemeta">掃 QR 或輸入 PIN 加入</p><div class="gamepin">${esc(game.pin||"------")}</div>
+    <div class="gamejoin"><img alt="加入競賽 QR" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(joinUrl)}"><div><p class="gamemeta">共 ${game.questionCount} 題 · 每題 ${game.durationSec} 秒<br>已加入 ${gamePlayers.length} 人</p></div></div>
+    <div class="gameplayers">${gamePlayers.map(p=>`<span>${esc(p.name)}${host?`<button data-kick="${p.id}" title="移除玩家">✕</button>`:""}</span>`).join("")||'<span>等待學生加入…</span>'}</div>
+    ${host?`<div class="gamebar"><button id="gameStart" type="button">▶ 開始比賽</button></div>`:mine?`<p class="gamemeta">✅ ${esc(mine.name)}，等待老師開始…</p>`:joinFormHTML()}
+    </div>`;
+  } else if(game.status==="question"&&q){
+    const myAns=gameAnswers.find(a=>a.playerId===myPlayerId&&a.qIndex===game.currentQuestion);
+    const answered=gameAnswers.filter(a=>a.qIndex===game.currentQuestion).length;
+    h=`<div class="gamecard"><p class="gamemeta">第 ${game.currentQuestion+1} / ${game.questionCount} 題 · 已作答 ${answered} / ${gamePlayers.length} 人</p>
+    <div class="gametimer">⏱ <span id="gameTimer">${game.durationSec}</span></div><h3>${esc(q.title)}</h3>
+    ${q.imageUrl?`<div style="text-align:center"><img src="${esc(q.imageUrl)}" style="max-width:100%;max-height:300px;border-radius:14px"></div>`:""}
+    ${!host&&!mine?joinFormHTML():`<div class="gameopts">${(q.options||[]).map((o,i)=>`<button class="gameopt${myAns&&myAns.choice===i?" mine":""}" data-choice="${i}" type="button" ${host||myAns?"disabled":""}>${GAME_SHAPES[i]||""} ${GAME_LETTERS[i]}. ${esc(o)}</button>`).join("")}</div>
+    <p class="gamemeta">${host?"學生作答中…":myAns?"✅ 已送出，等待公布":"選一個答案，送出後不可更改"}</p>`}
+    ${host?`<div class="gamebar"><button id="gameReveal" type="button">公布答案</button></div>`:""}</div>`;
+  } else if(game.status==="reveal"&&q){
+    const ans=gameAnswers.filter(a=>a.qIndex===game.currentQuestion);
+    const myAns=ans.find(a=>a.playerId===myPlayerId);
+    h=`<div class="gamecard"><p class="gamemeta">第 ${game.currentQuestion+1} 題揭曉</p><h3>${esc(q.title)}</h3>
+    <div class="gameopts">${(q.options||[]).map((o,i)=>`<button class="gameopt${i===game.revealAnswer?" correct":""}${myAns&&myAns.choice===i?" mine":""}" type="button" disabled>${GAME_SHAPES[i]||""} ${GAME_LETTERS[i]}. ${esc(o)}（${ans.filter(a=>a.choice===i).length} 人）</button>`).join("")}</div>
+    ${!host&&mine?`<p class="gamemeta" style="font-size:22px">${myAns?(myAns.correct?`🎉 答對了！本題 +${myAns.score||0} 分`:"這題答錯了"):"這題未作答"} · 累計 ${mine.score||0} 分</p>`:""}
+    ${host?`<div class="gamebar"><button id="gameBoardBtn" type="button">看排行榜</button></div>`:'<p class="gamemeta">等待老師繼續…</p>'}</div>`;
+  } else if(game.status==="leaderboard"){
+    h=`<div class="gamecard"><h3>🏆 排行榜</h3>${boardListHTML(10)}
+    ${host?`<div class="gamebar"><button id="gameNext" type="button">${game.currentQuestion+1>=game.questionCount?"公布最終結果":"下一題 →"}</button></div>`:'<p class="gamemeta">等待老師繼續…</p>'}</div>`;
+  } else if(game.status==="finished"){
+    const top=sortedPlayers();
+    h=`<div class="gamecard"><h3>🎉 比賽結束</h3>
+    <div class="podium">${top[1]?`<div class="p2">🥈<br>${esc(top[1].name)}<br>${top[1].score||0} 分</div>`:""}${top[0]?`<div class="p1">🥇<br>${esc(top[0].name)}<br>${top[0].score||0} 分</div>`:""}${top[2]?`<div class="p3">🥉<br>${esc(top[2].name)}<br>${top[2].score||0} 分</div>`:""}</div>
+    ${boardListHTML(20)}<div class="gamebar"><button id="gameDone" type="button">完成</button></div></div>`;
+  }
+  $("gameBody").innerHTML=h||'<div class="gamecard"><p class="gamemeta">載入中…</p></div>';
+  bindGameButtons();
+}
+function joinFormHTML(){ return `<div class="gameform"><input class="gameinput" id="gameNick" maxlength="20" placeholder="你的暱稱"><button class="gamebtn" id="gameJoin" type="button">加入比賽</button></div>`; }
+function bindGameButtons(){
+  document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{ await deleteDoc(doc(db,"boards",gameBoard,"games",gameId,"players",b.dataset.kick)); });
+  document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>answerGame(Number(b.dataset.choice)));
+  const j=$("gameJoin"); if(j) j.onclick=joinGame;
+  const st=$("gameStart"); if(st) st.onclick=()=>startQuestion(0);
+  const rv=$("gameReveal"); if(rv) rv.onclick=revealGame;
+  const bd=$("gameBoardBtn"); if(bd) bd.onclick=async()=>updateDoc(gameRef(),{status:"leaderboard"});
+  const nx=$("gameNext"); if(nx) nx.onclick=nextGame;
+  const dn=$("gameDone"); if(dn) dn.onclick=()=>{ closeGame(); gameId=null; };
+}
+async function joinGame(){
+  const name=$("gameNick").value.trim(); if(!name) return alert("請輸入暱稱");
+  const ref=await addDoc(collection(db,"boards",gameBoard,"games",gameId,"players"),{name,score:0,correctCount:0,joinedAt:serverTimestamp()});
+  myPlayerId=ref.id; localStorage.setItem("game-player-"+gameId,ref.id); renderGame();
+}
+async function startQuestion(i){
+  await updateDoc(gameRef(),{status:"question",currentQuestion:i,revealAnswer:-1,startedAt:serverTimestamp(),endsAtMs:Date.now()+game.durationSec*1000});
+}
+async function answerGame(choice){
+  if(!myPlayerId) return;
+  try{ await setDoc(doc(db,"boards",gameBoard,"games",gameId,"answers",myPlayerId+"_"+game.currentQuestion),{playerId:myPlayerId,qIndex:game.currentQuestion,choice,createdAt:serverTimestamp()}); }
+  catch(e){ alert("已作答，不可更改"); }
+}
+async function revealGame(){
+  if(gameRole!=="host"||!game||game.status!=="question"||gameScoring) return;
+  gameScoring=true;
+  try{
+    const qi=game.currentQuestion;
+    const keySnap=await getDoc(doc(db,"boards",gameBoard,"games",gameId,"private","key"));
+    const correct=keySnap.exists()?Number((keySnap.data().answers||[])[qi]):-1;
+    if(!(game.scoredQuestions||[]).includes(qi)){
+      const started=game.startedAt?.toMillis?game.startedAt.toMillis():Date.now()-game.durationSec*1000;
+      for(const a of gameAnswers.filter(x=>x.qIndex===qi)){
+        const at=a.createdAt?.toMillis?a.createdAt.toMillis():Date.now();
+        const elapsed=Math.max(0,(at-started)/1000);
+        const ok=a.choice===correct;
+        const score=ok?Math.round(1000*(1-Math.min(elapsed,game.durationSec)/(2*game.durationSec))):0;
+        await updateDoc(doc(db,"boards",gameBoard,"games",gameId,"answers",a.id),{correct:ok,score});
+        if(score||ok) await updateDoc(doc(db,"boards",gameBoard,"games",gameId,"players",a.playerId),{score:increment(score),correctCount:increment(ok?1:0)});
+      }
+    }
+    await updateDoc(gameRef(),{status:"reveal",revealAnswer:correct,scoredQuestions:arrayUnion(qi)});
+  }catch(e){ alert("公布答案失敗："+(e.message||e)); }
+  gameScoring=false;
+}
+async function nextGame(){
+  if(game.currentQuestion+1>=game.questionCount){
+    await updateDoc(gameRef(),{status:"finished",finishedAt:serverTimestamp()});
+    if(game.pin) deleteDoc(doc(db,"pinIndex",game.pin)).catch(()=>{});
+  } else startQuestion(game.currentQuestion+1);
+}
+/* 從 QR / PIN 連結直接進入 */
+setTimeout(()=>{ const g=params.get("game"), pin=params.get("pin"); if(g&&useFirebase) enterGame(boardId,g,"student"); else if(pin) { openGame(); joinByPin(pin); } },800);
+
 $("spotBtn").onclick = () => { if (!isOwner()) return; presenting ? stopSpotlight() : startSpotlight(); };
 </script>
 <div id="printArea"></div>

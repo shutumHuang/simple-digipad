@@ -31,6 +31,46 @@ service cloud.firestore {
         allow delete: if boardData(boardId).get('ownerUid', '') == ''
                       || (request.auth != null && request.auth.uid == boardData(boardId).get('ownerUid', ''));
       }
+      // 競賽模式：公開題目與狀態可讀；正確答案在 private/key，只有牆主（或未認領牆的主持人）可讀寫
+      function isBoardHost(boardId) {
+        return boardData(boardId).get('ownerUid', '') == ''
+               || (request.auth != null && request.auth.uid == boardData(boardId).get('ownerUid', ''));
+      }
+      match /games/{gameId} {
+        allow read: if true;
+        allow create, update, delete: if isBoardHost(boardId);
+        match /questions/{qIndex} {
+          allow read: if true;
+          allow write: if isBoardHost(boardId);
+        }
+        match /private/{docId} {
+          allow read, write: if isBoardHost(boardId);
+        }
+        match /players/{playerId} {
+          allow read: if true;
+          allow create: if request.resource.data.name is string
+                        && request.resource.data.name.size() > 0
+                        && request.resource.data.name.size() <= 20
+                        && request.resource.data.score == 0;
+          allow update, delete: if isBoardHost(boardId);
+        }
+        match /answers/{answerId} {
+          allow read: if true;
+          // 答案文件 ID 固定為 {playerId}_{qIndex}，同一玩家同一題只能建立一次（防重複作答）
+          allow create: if request.resource.data.choice is int
+                        && request.resource.data.choice >= 0
+                        && request.resource.data.choice < 8
+                        && answerId == request.resource.data.playerId + '_' + string(request.resource.data.qIndex);
+          allow update: if isBoardHost(boardId);
+          allow delete: if false;
+        }
+      }
+    }
+    // 競賽 PIN 索引：學生輸入 PIN 找場次；建立用 transaction 保留號碼
+    match /pinIndex/{pin} {
+      allow read: if true;
+      allow create: if pin.size() == 6;
+      allow update, delete: if true;
     }
   }
 }
