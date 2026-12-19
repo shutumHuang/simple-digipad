@@ -257,6 +257,23 @@
   .thumb{flex:0 0 auto;width:104px;height:64px;border-radius:9px;border:3px solid transparent;background:rgba(255,255,255,.12);color:#fff;font-size:11px;padding:5px;overflow:hidden;cursor:pointer;text-align:left}
   .thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
   .thumb.cur{border-color:#facc15}
+
+  /* 即時示範 PiP（桌面 getDisplayMedia） */
+  .livepip{position:absolute;right:18px;top:64px;width:min(42vw,560px);min-width:240px;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;border:2px solid rgba(255,255,255,.25)}
+  .livepip.on{display:flex}
+  .livepip.left{right:auto;left:18px}
+  .livepip.full{inset:56px 12px 86px 12px;width:auto;min-width:0}
+  .livepip video{width:100%;flex:1;min-height:0;object-fit:contain;background:#000;display:block}
+  .livebar{display:flex;gap:6px;align-items:center;padding:7px 9px;background:rgba(17,24,39,.95);cursor:move;touch-action:none;user-select:none}
+  .livebar b{font-size:14px;margin-right:auto}
+  .livebar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .livebar button:hover{background:rgba(255,255,255,.3)}
+  .liveresize{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.55) 50%)}
+  .livepip.full .liveresize{display:none}
+  .slides.live-on:not(.live-full) .slide-stage{padding-right:min(45vw,600px)}
+  .slides.live-on.live-left:not(.live-full) .slide-stage{padding-right:66px;padding-left:min(45vw,600px)}
+  .livehint{position:absolute;left:50%;top:70px;transform:translateX(-50%);max-width:min(92vw,560px);background:#fff;color:#1f2937;border-radius:16px;padding:16px 20px;font-size:16px;line-height:1.6;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:7;text-align:center}
+  .livehint button{margin-top:10px;background:#111827;color:#fff;border:0;border-radius:999px;padding:8px 20px;font:inherit;cursor:pointer}
   .qrpanel{position:absolute;right:18px;top:60px;background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;font-size:13px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:5}
   /* 互動卡簡報混搭版式：投票/文字雲同頁左結果右 QR；測驗/Q&A 兩頁（題目+大 QR → 結果） */
   .slidecard.interactive-slide{width:min(1280px,94vw);max-height:88dvh;overflow:auto}
@@ -404,6 +421,7 @@
         <div class="feature"><b>📽 簡報＋聚光燈</b><span>一鍵把牆面變成全螢幕簡報；老師翻頁，學生的畫面自動同步跟隨。</span></div>
         <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
         <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
+        <div class="feature"><b>📱 即時示範</b><span>桌面簡報時把 iPad 畫面、學習吧或 Meet 分頁嵌在投影片旁邊，翻頁不中斷；iPad 畫面用傳輸線接電腦後選 QuickTime 視窗。</span></div>
         <div class="feature"><b>📊 互動卡</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR 掃描即時參與，學生免登入就能作答、提問。</span></div>
       </div>
       <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
@@ -517,10 +535,21 @@
     <span class="spacer"></span>
     <button class="sbtn" id="qrBtn" type="button">QR 碼</button>
     <button class="sbtn" id="pdfBtn" type="button">匯出 PDF</button>
+    <button class="sbtn" id="liveBtn" type="button">📱 即時示範</button>
     <button class="sbtn" id="spotBtn" type="button" hidden>📽 聚光燈</button>
     <button class="sbtn" id="slidesClose" type="button">✕ 結束</button>
   </div>
   <div class="slide-stage" id="slideStage"></div>
+  <div class="livepip" id="livePip">
+    <div class="livebar" id="liveBar"><b>📱 即時示範</b>
+      <button id="liveSide" type="button">⇄ 左右</button>
+      <button id="liveFull" type="button">⛶ 全屏</button>
+      <button id="liveClose" type="button">✕ 關閉</button>
+    </div>
+    <video id="liveVideo" autoplay playsinline muted></video>
+    <div class="liveresize" id="liveResize"></div>
+  </div>
+  <div class="livehint" id="liveHint" hidden><div id="liveHintText"></div><button id="liveHintOk" type="button">知道了</button></div>
   <div class="qrpanel" id="qrPanel" hidden>
     <img id="qrImg" alt="這張投影片的 QR 碼" width="200" height="200">
     <div>掃描直接開啟這張投影片</div>
@@ -1390,10 +1419,85 @@ function openSlideshow(startPostId){
   showSlide();
   if (following) followPresent();
 }
+
+/* ---------- 即時示範（桌面 getDisplayMedia PiP） ---------- */
+let liveStream = null;
+const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function showLiveHint(msg){ $("liveHintText").textContent = msg; $("liveHint").hidden = false; }
+$("liveHintOk").onclick = () => { $("liveHint").hidden = true; };
+function stopLive(){
+  if (liveStream) { liveStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); liveStream = null; }
+  const v = $("liveVideo"); v.srcObject = null;
+  $("livePip").classList.remove("on", "full");
+  slidesEl.classList.remove("live-on", "live-left", "live-full");
+  $("liveBtn").classList.remove("on");
+  if (slidesOpen) fitSlide();
+}
+async function startLive(){
+  if (liveStream) { stopLive(); return; }
+  if (isIOSDevice || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    showLiveHint("即時示範需在電腦（Mac／Windows）上開啟簡報。iPad／iPhone 畫面請用傳輸線接電腦，在 QuickTime Player 開成視窗後，再按「即時示範」選那個視窗；也可以選學習吧、Meet 等分頁。");
+    return;
+  }
+  try {
+    liveStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280 } }, audio: false, selfBrowserSurface: "exclude" });
+  } catch (e) {
+    showLiveHint("沒有取得畫面。請再按一次「即時示範」，在選擇器裡選要示範的視窗或分頁（建議選視窗，不要選整個螢幕，避免無限鏡像）；Mac 第一次使用請到「系統設定 → 隱私權與安全性 → 螢幕錄製」允許瀏覽器。");
+    return;
+  }
+  const v = $("liveVideo"); v.srcObject = liveStream;
+  try { await v.play(); } catch (_) {}
+  $("livePip").classList.add("on");
+  slidesEl.classList.add("live-on");
+  $("liveBtn").classList.add("on");
+  liveStream.getVideoTracks().forEach(t => { t.onended = stopLive; });
+  fitSlide();
+}
+$("liveBtn").onclick = startLive;
+$("liveClose").onclick = stopLive;
+$("liveSide").onclick = () => {
+  const pip = $("livePip"); pip.classList.remove("full"); slidesEl.classList.remove("live-full");
+  const left = pip.classList.toggle("left"); slidesEl.classList.toggle("live-left", left);
+  pip.style.left = pip.style.top = pip.style.width = ""; fitSlide();
+};
+$("liveFull").onclick = () => {
+  const pip = $("livePip"); const full = pip.classList.toggle("full");
+  slidesEl.classList.toggle("live-full", full);
+  if (full) { pip.style.left = pip.style.top = pip.style.width = ""; }
+  fitSlide();
+};
+/* drag by title bar */
+(function(){
+  const pip = $("livePip"), bar = $("liveBar"), grip = $("liveResize");
+  let drag = null, rez = null;
+  bar.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || pip.classList.contains("full")) return;
+    const r = pip.getBoundingClientRect(), sr = slidesEl.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sr };
+    pip.style.left = (r.left - sr.left) + "px"; pip.style.top = (r.top - sr.top) + "px"; pip.style.right = "auto";
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove", e => {
+    if (!drag) return;
+    pip.style.left = Math.max(0, Math.min(drag.sr.width - 120, e.clientX - drag.sr.left - drag.dx)) + "px";
+    pip.style.top = Math.max(0, Math.min(drag.sr.height - 80, e.clientY - drag.sr.top - drag.dy)) + "px";
+  });
+  bar.addEventListener("pointerup", () => { drag = null; });
+  grip.addEventListener("pointerdown", e => {
+    const r = pip.getBoundingClientRect();
+    rez = { x: e.clientX, w: r.width };
+    grip.setPointerCapture(e.pointerId); e.stopPropagation();
+  });
+  grip.addEventListener("pointermove", e => {
+    if (!rez) return;
+    pip.style.width = Math.max(220, Math.min(window.innerWidth * 0.9, rez.w + e.clientX - rez.x)) + "px";
+  });
+  grip.addEventListener("pointerup", () => { rez = null; fitSlide(); });
+})();
 function closeSlideshow(){
   slidesOpen = false; slidesEl.classList.remove("open");
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (_) {}
-  stopPlay();
+  stopPlay(); stopLive(); $("liveHint").hidden = true;
   if (presenting) stopSpotlight();
   following = false; $("spotBadge").hidden = true;
 }
