@@ -259,11 +259,12 @@
   .thumb.cur{border-color:#facc15}
 
   /* 即時示範 PiP（桌面 getDisplayMedia） */
-  .livepip{position:absolute;right:18px;top:64px;width:min(42vw,560px);min-width:240px;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;border:2px solid rgba(255,255,255,.25)}
+  .livepip{position:absolute;right:18px;top:64px;width:min(42vw,560px);min-width:200px;max-width:92vw;max-height:calc(100dvh - 150px);background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;border:2px solid rgba(255,255,255,.25)}
   .livepip.on{display:flex}
   .livepip.left{right:auto;left:18px}
-  .livepip.full{inset:56px 12px 86px 12px;width:auto;min-width:0}
-  .livepip video{width:100%;flex:1;min-height:0;object-fit:contain;background:#000;display:block}
+  .livepip.full{inset:56px 12px 86px 12px;width:auto;min-width:0;max-width:none;max-height:none}
+  .livepip video{width:100%;height:auto;aspect-ratio:var(--live-ar,16/9);flex:none;object-fit:contain;object-position:center;background:#000;display:block}
+  .livepip.full video{flex:1;min-height:0;height:100%}
   .livebar{display:flex;gap:6px;align-items:center;padding:7px 9px;background:rgba(17,24,39,.95);cursor:move;touch-action:none;user-select:none}
   .livebar b{font-size:14px;margin-right:auto}
   .livebar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
@@ -1421,7 +1422,21 @@ function openSlideshow(startPostId){
 }
 
 /* ---------- 即時示範（桌面 getDisplayMedia PiP） ---------- */
-let liveStream = null;
+let liveStream = null, liveManualSize = false;
+function fitLivePip(){
+  const pip = $("livePip"), v = $("liveVideo");
+  if (!v.videoWidth || !v.videoHeight) return;
+  const ar = v.videoWidth / v.videoHeight;
+  pip.style.setProperty("--live-ar", v.videoWidth + "/" + v.videoHeight);
+  if (pip.classList.contains("full") || liveManualSize) return;
+  const barH = $("liveBar").offsetHeight || 38;
+  const availW = Math.min(window.innerWidth * 0.46, 720);
+  const availH = Math.max(180, window.innerHeight - 150 - barH);
+  let w = availW, h = w / ar;
+  if (h > availH) { h = availH; w = h * ar; }
+  pip.style.width = Math.max(200, Math.round(w)) + "px";
+}
+window.addEventListener("resize", () => { if (liveStream) fitLivePip(); });
 const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function showLiveHint(msg){ $("liveHintText").textContent = msg; $("liveHint").hidden = false; }
 $("liveHintOk").onclick = () => { $("liveHint").hidden = true; };
@@ -1429,6 +1444,7 @@ function stopLive(){
   if (liveStream) { liveStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); liveStream = null; }
   const v = $("liveVideo"); v.srcObject = null;
   $("livePip").classList.remove("on", "full");
+  $("livePip").style.width = ""; liveManualSize = false;
   slidesEl.classList.remove("live-on", "live-left", "live-full");
   $("liveBtn").classList.remove("on");
   if (slidesOpen) fitSlide();
@@ -1440,14 +1456,16 @@ async function startLive(){
     return;
   }
   try {
-    liveStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280 } }, audio: false, selfBrowserSurface: "exclude" });
+    liveStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false, selfBrowserSurface: "exclude" });
   } catch (e) {
     showLiveHint("沒有取得畫面。請再按一次「即時示範」，在選擇器裡選要示範的視窗或分頁（建議選視窗，不要選整個螢幕，避免無限鏡像）；Mac 第一次使用請到「系統設定 → 隱私權與安全性 → 螢幕錄製」允許瀏覽器。");
     return;
   }
-  const v = $("liveVideo"); v.srcObject = liveStream;
+  const v = $("liveVideo"); v.srcObject = liveStream; liveManualSize = false;
+  v.onloadedmetadata = fitLivePip; v.onresize = fitLivePip;
   try { await v.play(); } catch (_) {}
   $("livePip").classList.add("on");
+  fitLivePip();
   slidesEl.classList.add("live-on");
   $("liveBtn").classList.add("on");
   liveStream.getVideoTracks().forEach(t => { t.onended = stopLive; });
@@ -1458,12 +1476,13 @@ $("liveClose").onclick = stopLive;
 $("liveSide").onclick = () => {
   const pip = $("livePip"); pip.classList.remove("full"); slidesEl.classList.remove("live-full");
   const left = pip.classList.toggle("left"); slidesEl.classList.toggle("live-left", left);
-  pip.style.left = pip.style.top = pip.style.width = ""; fitSlide();
+  pip.style.left = pip.style.top = pip.style.width = pip.style.right = ""; liveManualSize = false; fitLivePip(); fitSlide();
 };
 $("liveFull").onclick = () => {
   const pip = $("livePip"); const full = pip.classList.toggle("full");
   slidesEl.classList.toggle("live-full", full);
   if (full) { pip.style.left = pip.style.top = pip.style.width = ""; }
+  else { liveManualSize = false; fitLivePip(); }
   fitSlide();
 };
 /* drag by title bar */
@@ -1490,7 +1509,10 @@ $("liveFull").onclick = () => {
   });
   grip.addEventListener("pointermove", e => {
     if (!rez) return;
-    pip.style.width = Math.max(220, Math.min(window.innerWidth * 0.9, rez.w + e.clientX - rez.x)) + "px";
+    liveManualSize = true;
+    const v = $("liveVideo"), ar = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16/9;
+    const maxByH = Math.max(220, (window.innerHeight - 150 - ($("liveBar").offsetHeight || 38)) * ar);
+    pip.style.width = Math.max(200, Math.min(window.innerWidth * 0.92, maxByH, rez.w + e.clientX - rez.x)) + "px";
   });
   grip.addEventListener("pointerup", () => { rez = null; fitSlide(); });
 })();
