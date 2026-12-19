@@ -93,13 +93,40 @@
 
 - Add `--order <number>` only when the user wants the new card at a specific position inside its section; otherwise omit it so the card lands on top like a fresh student post.
 
+## Interactive cards and competition mode
+
+- Create interactive cards with `--type`: `poll` (投票), `qa` (Q&A), `wordcloud` (文字雲), or `quiz` (測驗). Default is a normal text post.
+
+- Poll and quiz need 2-8 options: repeat `--option <text>` once per option, in display order. Quiz also needs `--answer <n>`, the 1-based number of the correct option (for example `--answer 2` means the second option). The helper validates both and stores the answer the way the site expects.
+
+  ```bash
+  # Quiz card (also a competition question)
+  create-post --board <boardId> --type quiz --title "台灣最高的山是哪一座？" --section "競賽題目" --option "玉山" --option "雪山" --option "阿里山" --option "陽明山" --answer 1
+
+  # Poll / Q&A / word cloud
+  create-post --board <boardId> --type poll --title "今天想先上哪一課？" --option "數學" --option "國文"
+  create-post --board <boardId> --type qa --title "有問題都可以問"
+  create-post --board <boardId> --type wordcloud --title "用一個詞形容今天的心情"
+  ```
+
+  (Prefix each command with the helper script path used elsewhere in this skill.)
+
+- **Competition mode （競賽模式）**: the site turns all quiz cards in one section into a live game. To prepare a game, create the quiz cards in a single section (for example `競賽題目`), in reading order (publish in reverse, or set decreasing `--created-at`, so question 1 shows first). Then tell the teacher: open the wall, click 「🏆 競賽」, pick that section and seconds per question; students join by QR code or the 6-digit PIN on the homepage, answer under time pressure, and scoring rewards speed (500-1000 points per correct answer). The host reveals answers, shows the leaderboard, and ends on a podium.
+
+- **Results**: at the end the host can download 「⬇ 匯出成績 CSV」 (rank, nickname, total, correct count, per-question answers and scores). If the wall's Apps Script is set up with mail authorization, results are also emailed automatically to the wall owner as a CSV attachment (toggle at game creation, default on; failed sends can be resent from the results screen). The helper/AI cannot host the game, export, or email results; those are host actions in the site UI.
+
+- **Live demo （即時示範）**: during desktop slideshow the teacher can click 「📱 即時示範」 to float a captured window/tab (for example an iPad shown through QuickTime on a Mac, or a learning-platform tab) beside the slide; page turns do not interrupt it. Nothing to prepare in post data; mention it when the teacher asks about demonstrating an app during a presentation.
+
+- Do not change a quiz card's options or correct answer while students are answering it or while a competition using it is running; existing answers are indexed by option position. Create a fresh card instead.
+
+
 ## Edit existing content
 
 - Edit a board with `python3 ai-posting-skill/scripts/teacher_wall.py update-board --board <boardId>` plus any of `--title`, `--desc`, `--background`, or `--sections <full list in new order>`. Only provided fields change. This works on unowned boards; owned boards return a permission error and the owner edits in the site UI.
 
 - Rename a section with `python3 ai-posting-skill/scripts/teacher_wall.py rename-section --board <boardId> --from <old> --to <new>`; it updates the board section list and every post in that section, and refuses a name that already exists. Same unowned-board limit as `update-board`.
 
-- Edit one post in place with `python3 ai-posting-skill/scripts/teacher_wall.py update-post --board <boardId> --post-id <postId>` plus the fields to change (`--title`, `--body`, `--section`, `--author`, `--color`, `--link`, `--image-url`, `--youtube`, `--audio-url`, `--order`). Likes, comments, and `createdAt` are untouched, so position and reactions survive the edit. Get post ids from `list-posts` (the last path segment of each document `name`).
+- Edit one post in place with `python3 ai-posting-skill/scripts/teacher_wall.py update-post --board <boardId> --post-id <postId>` plus the fields to change (`--title`, `--body`, `--section`, `--author`, `--color`, `--link`, `--image-url`, `--youtube`, `--audio-url`, `--order`, and for interactive cards `--type`, repeated `--option`, `--answer`). Likes, comments, and `createdAt` are untouched, so position and reactions survive the edit. Get post ids from `list-posts` (the last path segment of each document `name`).
 
 - Only edit content the user asked to change; read the board and posts first so you edit the right target.
 

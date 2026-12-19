@@ -118,7 +118,37 @@ def create_board(args):
     return 0 if code == 200 else 1
 
 
+INTERACTIVE_TYPES = ("poll", "qa", "wordcloud", "quiz")
+
+
+def interactive_fields(post_type, options, answer):
+    """Validate interactive-card args; return (fields, error). answer is 1-based."""
+    if post_type not in INTERACTIVE_TYPES:
+        return {}, None
+    options = [o.strip() for o in (options or []) if o.strip()]
+    if post_type in ("poll", "quiz") and not 2 <= len(options) <= 8:
+        return None, f"{post_type} needs 2-8 --option values (got {len(options)})"
+    fields = {
+        "type": s(post_type),
+        "options": string_array(options if post_type in ("poll", "quiz") else []),
+        "answer": integer(-1),
+        "votes": {"mapValue": {"fields": {}}},
+        "questions": {"arrayValue": {"values": []}},
+        "words": {"arrayValue": {"values": []}},
+        "answers": {"arrayValue": {"values": []}},
+    }
+    if post_type == "quiz":
+        if answer is None or not 1 <= answer <= len(options):
+            return None, f"quiz needs --answer between 1 and {len(options)} (1-based correct option)"
+        fields["answer"] = integer(answer - 1)  # site stores 0-based
+    return fields, None
+
+
 def create_post(args):
+    extra, error = interactive_fields(args.type, args.options, args.answer)
+    if error:
+        print(json.dumps({"status": 400, "error": error}, ensure_ascii=False))
+        return 1
     fields = {
         "author": s(args.author),
         "title": s(args.title),
@@ -140,6 +170,7 @@ def create_post(args):
         fields["audio"] = s(args.audio_url)
     if args.order is not None:
         fields["order"] = integer(args.order)
+    fields.update(extra)
     url = f"{BASE}/boards/{quote(args.board_id)}/posts"
     code, result = request("POST", url, {"fields": fields})
     print(json.dumps({"status": code, "board": args.board_id, "url": board_url(args.board_id), "result": result}, ensure_ascii=False, indent=2))
@@ -179,6 +210,14 @@ def update_post(args):
             fields[key] = s(value)
     if args.order is not None:
         fields["order"] = integer(args.order)
+    if args.type is not None or args.options is not None or args.answer is not None:
+        extra, error = interactive_fields(args.type or "quiz", args.options, args.answer)
+        if error:
+            print(json.dumps({"status": 400, "error": error}, ensure_ascii=False))
+            return 1
+        # Editing type/options/answer only; keep existing votes/answers intact.
+        for key in ("type", "options", "answer"):
+            fields[key] = extra[key]
     if not fields:
         print(json.dumps({"status": 400, "error": "nothing to update"}, ensure_ascii=False))
         return 1
@@ -261,6 +300,9 @@ def main():
     p.add_argument("--audio-url", default="")
     p.add_argument("--order", type=int, default=None, help="Manual position inside the section column (smaller = higher). Omit to land on top of a manually arranged column.")
     p.add_argument("--created-at", default="", help="RFC3339 UTC timestamp such as 2026-12-10T01:00:00Z. Controls sort order because walls show newest first.")
+    p.add_argument("--type", default="", choices=["", "poll", "qa", "wordcloud", "quiz"], help="Interactive card type; empty = normal post. Quiz cards in one section become a competition game.")
+    p.add_argument("--option", action="append", dest="options", default=None, help="One poll/quiz option; repeat 2-8 times in display order.")
+    p.add_argument("--answer", type=int, default=None, help="Quiz only: 1-based number of the correct option.")
 
     p = sub.add_parser("update-board", help="Edit board title/desc/background/section order (unowned boards; owned boards are owner-only).")
     p.add_argument("--board", required=True, dest="board_id")
@@ -285,6 +327,9 @@ def main():
     p.add_argument("--drive-id", default=None, help="Google Drive file id for an uploaded attachment.")
     p.add_argument("--file-name", default=None)
     p.add_argument("--file-mime", default=None)
+    p.add_argument("--type", default=None, choices=["poll", "qa", "wordcloud", "quiz"], help="Interactive card type.")
+    p.add_argument("--option", action="append", dest="options", default=None, help="One poll/quiz option; repeat 2-8 times. Do not change options mid-activity.")
+    p.add_argument("--answer", type=int, default=None, help="Quiz only: 1-based number of the correct option.")
 
     p = sub.add_parser("rename-section", help="Rename a section and move its posts with it (unowned boards; owned boards are owner-only).")
     p.add_argument("--board", required=True, dest="board_id")

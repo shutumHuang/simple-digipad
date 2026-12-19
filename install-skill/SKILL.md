@@ -1,6 +1,6 @@
 # YRES Teacher Wall 安裝技能包
 
-協助使用者把 YRES Teacher Wall（Padlet 風格課堂共作牆）安裝到**他自己的** Google 帳號與 Firebase 專案，得到一套完全獨立、免費的網站：老師 Google 登入建牆管理、學生免登入貼文、全螢幕簡報模式。
+協助使用者把 YRES Teacher Wall（Padlet 風格課堂共作牆）安裝到**他自己的** Google 帳號與 Firebase 專案，得到一套完全獨立、免費的網站：老師 Google 登入建牆管理、學生免登入貼文、全螢幕簡報模式、互動卡（投票／Q&A／文字雲／測驗）、簡報即時示範，以及競賽模式（PIN／QR 加入、限時速度計分、排行榜、成績 CSV 匯出與結束自動寄到牆主 email）。
 
 原始碼：https://github.com/shutumHuang/simple-digipad （MIT 授權）
 
@@ -70,15 +70,18 @@ firebase deploy --only hosting,firestore
 2. 請使用者登入一次，確認首頁出現「我的牆面」與「＋ 建立新牆」
 3. 建一面測試牆、貼一則文字、按「▶ 簡報」確認全螢幕播放正常
 4. 用無痕視窗（未登入）開牆面連結，確認學生能免登入貼文
+5. 建一張測驗卡，確認牆面出現「🏆 競賽」可建立競賽（PIN／QR 加入）；桌面簡報中確認「📱 即時示範」按鈕存在（需 Mac／Windows 瀏覽器擷取視窗；iPad／iPhone 畫面用傳輸線接電腦、QuickTime 開成視窗後選取）
 
-### 步驟 5（選用）：Google Drive 檔案上傳
+### 步驟 5（選用，但建議）：Google Drive 上傳＋競賽成績自動寄信
 
-不做也能用，只是不能直接上傳檔案（仍可貼圖片／檔案連結）。
+不做也能用，只是不能直接上傳檔案（仍可貼圖片／檔案連結），競賽結束也不會自動寄成績（仍可手動匯出 CSV）。同一個 Apps Script 同時負責 Drive 上傳與寄信，**授權時務必一併同意「傳送電子郵件」權限**，漏掉這一步自動寄成績不會通。
 
-1. 依 repo 內 `apps-script/README.md`，把 `apps-script/Code.gs` 部署成 Apps Script Web App：執行身分選使用者自己、存取權選「任何人」（使用者需親自授權）
+1. 依 repo 內 `apps-script/README.md`，把 `apps-script/Code.gs` 部署成 Apps Script Web App：執行身分選使用者自己、存取權選「任何人」。部署前先在編輯器手動執行一次 `setup`，同意 Drive 與**傳送電子郵件**授權（執行紀錄會顯示執行帳號與剩餘寄信額度；使用者需親自授權）
 2. 把得到的 `/exec` 網址填進 `public/drive-config.js` 的 `DRIVE_UPLOAD_URL`
 3. 重新部署：`firebase deploy --only hosting`
-4. 驗證：貼文時上傳一張圖片，確認顯示正常；檔案會存進使用者 Drive 的「Digipad 上傳」資料夾。單檔上限 15 MB
+4. 驗證上傳：貼文時上傳一張圖片，確認顯示正常；檔案會存進使用者 Drive 的「Digipad 上傳」資料夾。單檔上限 15 MB
+5. 驗證自動寄成績：開一場競賽到結算（建場時「結束自動寄成績 CSV 到牆主 email」預設開啟，可關閉），確認結算頁顯示已寄送、使用者信箱收到附 CSV 的信；重新整理結算頁不會重複寄。成績只寄給 Apps Script 執行帳號本人（即牆主自己的信箱），每日上限 30 封；寄送失敗可在結算頁重新寄送或手動「⬇ 匯出成績 CSV」
+6. 之後更新 `Code.gs` 時：整份貼回專案 → 執行 `setup` 同意新增授權 → 「部署 → 管理部署 → 編輯 → 版本選新版本 → 部署」，`/exec` 網址不變，`drive-config.js` 不用改
 
 ## 常見問題
 
@@ -87,6 +90,8 @@ firebase deploy --only hosting,firestore
 - **建立新牆按了沒反應**：強制重新載入（Mac：Cmd+Shift+R）清快取。
 - **部署時要求升級 Blaze**：代表誤部署了 storage 或啟用了需付費的服務；回到步驟 3，只部署 `hosting,firestore`。
 - **專案配額不足**：Google 帳號的專案數有上限，需先關閉不用的舊專案（注意：關閉不會立即釋放配額）。
+- **競賽結束沒收到成績信**：多半是 Apps Script 尚未更新到含寄信的新版 `Code.gs`，或 `setup` 授權時沒同意「傳送電子郵件」。照步驟 5 第 6 點更新並重新授權，再到結算頁按重新寄送；也可先手動匯出 CSV。確認建場時自動寄送開關是開的。
+- **即時示範選不到畫面**：需桌面瀏覽器；Mac 第一次要到「系統設定 → 隱私權與安全性 → 螢幕錄製」允許瀏覽器。iPad Safari 單機無法擷取其他 App，請接線電腦用 QuickTime 視窗。
 - **圖片顯示不出來**：Drive 縮圖偶爾回 429，稍等重新整理即可；確認 Drive 檔案是「知道連結的人可檢視」。
 
 ## 完成後交給使用者的資訊
@@ -95,4 +100,5 @@ firebase deploy --only hosting,firestore
 - Firebase Console 連結（管理資料與帳號）
 - 使用方式：登入 → 建立新牆 → 把牆面連結給學生（學生免登入）
 - 提醒：已認領的牆只有牆主能刪貼文改設定；不要在牆上放機密或個資；留言可開啟「需登入 Google」開關
-- 之後想讓 AI 直接建牆發文，可再安裝 repo 內的 `ai-posting-skill/` 技能包
+- 競賽用法：先在同一區段建好測驗卡 → 牆面按「🏆 競賽」→ 學生掃 QR 或在首頁輸入 PIN 加入 → 主持公布答案、排行榜、頒獎台；成績 CSV 可匯出並自動寄牆主 email（見步驟 5）
+- 之後想讓 AI 直接建牆發文（含幫你出競賽測驗題），可再安裝 repo 內的 `ai-posting-skill/` 技能包
