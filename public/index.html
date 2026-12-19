@@ -161,6 +161,15 @@
     body.home #mPost{display:none}
     main{padding-bottom:76px}
   }
+  @media(max-width:820px){
+    header{padding:8px 10px}
+    .toolbar{width:100%;gap:6px;flex-wrap:wrap}
+    .toolbar>*{min-width:0}
+    .toolbar select{flex:1 1 132px;max-width:100%;padding:8px 9px;text-overflow:ellipsis}
+    .toolbar button{flex:0 1 auto;padding:8px 11px;white-space:nowrap}
+    #gameBtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .toolbar input[type=search]{flex:1 1 100%}
+  }
   @media(max-width:1024px){
     .iconbtn{min-width:44px;min-height:44px}
     .toolbar button,.toolbar select{min-height:44px}
@@ -469,7 +478,7 @@
         <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
         <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
         <div class="feature"><b>📱 即時示範</b><span>桌面簡報時把 iPad 畫面、學習吧或 Meet 分頁嵌在投影片旁邊，翻頁不中斷；iPad 畫面用傳輸線接電腦後選 QuickTime 視窗。</span></div>
-        <div class="feature"><b>🏆 競賽模式</b><span>把同一區段的測驗卡組成一場競賽：學生掃 QR 或輸入 PIN 加入，限時作答、速度計分、即時排行榜與頒獎台。</span></div>
+        <div class="feature"><b>🏆 競賽模式</b><span>把同一區段的測驗卡組成一場競賽：學生掃 QR 或輸入 PIN 加入，限時作答、速度計分、即時排行榜、頒獎台、成績 CSV 匯出與結束自動寄到牆主 email。</span></div>
         <div class="feature"><b>📊 互動卡</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR 掃描即時參與，學生免登入就能作答、提問。</span></div>
       </div>
       <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
@@ -1757,7 +1766,7 @@ async function stopSpotlight(){
 }
 
 /* ---------- 競賽模式 MVP：測驗卡組場 + PIN/QR + 同步主持 + 速度計分 ---------- */
-let game=null, gameId=null, gameBoard=null, gameRole=null, gameQs=[], gamePlayers=[], gameAnswers=[], myPlayerId=null, gameUnsubs=[], gameTick=null, gameScoring=false;
+let game=null, gameId=null, gameBoard=null, gameRole=null, gameQs=[], gamePlayers=[], gameAnswers=[], myPlayerId=null, gameUnsubs=[], gameTick=null, gameScoring=false, gameReportSending=false;
 const GAME_SHAPES=["▲","●","■","◆","★","♥","⬟","⬢"], GAME_LETTERS=["A","B","C","D","E","F","G","H"];
 function gameHostId(){ if(currentUser) return currentUser.uid; let id=localStorage.getItem("game-host-id"); if(!id){id="anon-"+Math.random().toString(36).slice(2,12);localStorage.setItem("game-host-id",id);} return id; }
 function openGame(){ $("gameOverlay").classList.add("open"); if(!gameId) renderGameSetup(); }
@@ -1776,19 +1785,27 @@ function renderGameSetup(){
     <p class="gamemeta">把同一區段的測驗卡組成一場（目前共 ${n} 張測驗卡）。題目會快照複製，正確答案與公開題目分開存放。</p>
     <div class="gameform"><label>區段 <select id="gameSection"><option value="">全部測驗卡</option>${secs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select></label>
     <label>每題 <select id="gameDur"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option></select></label>
-    <button class="gamebtn" id="gameCreate" type="button">建立競賽</button></div>`}
+    <label style="font-weight:700"><input type="checkbox" id="gameEmailReport" ${localStorage.getItem("game-email-report")==="0"?"":"checked"}> 結束自動寄成績 CSV 到牆主 email</label>
+    <button class="gamebtn" id="gameCreate" type="button">建立競賽</button></div>
+    <p class="gamemeta" id="gameStatus" role="status"></p>`}
   </div>`;
   $("gameJoinPin").onclick=()=>joinByPin($("gamePinInput").value.trim());
   const c=$("gameCreate"); if(c) c.onclick=createGame;
 }
 async function createGame(){
-  if(!useFirebase) return alert("競賽模式需要 Firebase 同步，本機模式無法使用");
-  if(boardOwner && !isOwner()) return alert("這面牆已有牆主，請以牆主帳號登入後主持競賽");
+  const btn=$("gameCreate"), st=$("gameStatus");
+  const fail=m=>{ if(st){st.textContent="⚠️ "+m; st.style.color="#b91c1c"; st.style.fontWeight="700";} if(btn){btn.disabled=false; btn.textContent="建立競賽";} alert(m); };
+  if(!useFirebase) return fail("競賽模式需要 Firebase 同步，本機模式無法使用");
+  if(boardOwner && !isOwner()) return fail("這面牆已有牆主，請以牆主帳號登入後主持競賽（目前未以牆主身分登入）");
   const cards=quizCards($("gameSection").value);
-  if(!cards.length) return alert("這個區段還沒有測驗卡，先建立幾張「🏆 測驗」卡");
+  if(!cards.length) return fail("這個區段還沒有測驗卡，先建立幾張「🏆 測驗」卡");
   const dur=Number($("gameDur").value);
+  const emailReport=$("gameEmailReport")?$("gameEmailReport").checked:true;
+  localStorage.setItem("game-email-report",emailReport?"1":"0");
+  if(btn){btn.disabled=true; btn.textContent="建立中…";}
+  if(st){st.textContent="建立競賽中…"; st.style.color=""; st.style.fontWeight="";}
   try{
-    const ref=await addDoc(collection(db,"boards",boardId,"games"),{title:$("boardTitle").textContent||"競賽",status:"lobby",pin:"",hostUid:gameHostId(),currentQuestion:0,questionCount:cards.length,durationSec:dur,revealAnswer:-1,scoredQuestions:[],createdAt:serverTimestamp()});
+    const ref=await addDoc(collection(db,"boards",boardId,"games"),{title:$("boardTitle").textContent||"競賽",status:"lobby",pin:"",hostUid:gameHostId(),currentQuestion:0,questionCount:cards.length,durationSec:dur,revealAnswer:-1,scoredQuestions:[],emailReport,reportStatus:emailReport?"pending":"off",createdAt:serverTimestamp()});
     for(let i=0;i<cards.length;i++) await setDoc(doc(db,"boards",boardId,"games",ref.id,"questions",String(i)),{title:cards[i].title||"",options:cards[i].options||[],imageUrl:cards[i].imageUrl||""});
     await setDoc(doc(db,"boards",boardId,"games",ref.id,"private","key"),{answers:cards.map(c=>Number(c.answer))});
     let pin="";
@@ -1797,7 +1814,7 @@ async function createGame(){
     if(!pin) throw new Error("PIN 產生失敗，請再試一次");
     await updateDoc(ref,{pin});
     enterGame(boardId,ref.id,"host");
-  }catch(e){ alert("建立競賽失敗："+(e.message||e)); }
+  }catch(e){ console.error("createGame failed",e); fail("建立競賽失敗："+(e.code||"")+" "+(e.message||e)+(String(e.code||e.message||"").includes("permission")?"（Firestore rules 可能尚未部署 games/pinIndex 權限）":"")); }
 }
 async function joinByPin(pin){
   if(!/^\d{6}$/.test(pin)) return alert("請輸入 6 位數字 PIN");
@@ -1858,14 +1875,90 @@ function renderGame(){
     ${host?`<div class="gamebar"><button id="gameNext" type="button">${game.currentQuestion+1>=game.questionCount?"公布最終結果":"下一題 →"}</button></div>`:'<p class="gamemeta">等待老師繼續…</p>'}</div>`;
   } else if(game.status==="finished"){
     const top=sortedPlayers();
+    const canExport=host||(currentUser&&game.hostUid===currentUser.uid)||game.hostUid===localStorage.getItem("game-host-id")||(gameBoard===boardId&&isOwner());
     h=`<div class="gamecard"><h3>🎉 比賽結束</h3>
     <div class="podium">${top[1]?`<div class="p2">🥈<br>${esc(top[1].name)}<br>${top[1].score||0} 分</div>`:""}${top[0]?`<div class="p1">🥇<br>${esc(top[0].name)}<br>${top[0].score||0} 分</div>`:""}${top[2]?`<div class="p3">🥉<br>${esc(top[2].name)}<br>${top[2].score||0} 分</div>`:""}</div>
-    ${boardListHTML(20)}<div class="gamebar"><button id="gameDone" type="button">完成</button></div></div>`;
+    ${boardListHTML(20)}
+    ${canExport?`<p class="gamemeta" id="gameReportStatus">${reportStatusHTML()}</p>
+    <div class="gamebar"><label style="font-weight:700"><input type="checkbox" id="gameEmailToggle" ${game.emailReport===false?"":"checked"}> 自動寄成績 CSV 到牆主 email</label>
+    ${game.reportStatus==="failed"?'<button id="gameReportResend" type="button">↻ 重新寄送成績</button>':""}</div>`:""}
+    <div class="gamebar">${canExport?'<button id="gameExport" type="button">⬇ 匯出成績 CSV</button>':""}<button id="gameDone" type="button">完成</button></div></div>`;
   }
   $("gameBody").innerHTML=h||'<div class="gamecard"><p class="gamemeta">載入中…</p></div>';
   bindGameButtons();
+  if(game.status==="finished"&&(host||isOwner())) setTimeout(()=>maybeSendGameReport(false),300);
 }
 function joinFormHTML(){ return `<div class="gameform"><input class="gameinput" id="gameNick" maxlength="20" placeholder="你的暱稱"><button class="gamebtn" id="gameJoin" type="button">加入比賽</button></div>`; }
+function csvCell(v){ let s=String(v??""); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return `"${s.replace(/"/g,'""')}"`; }
+function reportStatusHTML(){
+  if(game.emailReport===false||game.reportStatus==="off") return "📧 自動寄送已關閉，可手動匯出 CSV。";
+  if(game.reportStatus==="sent") return "📧 成績 CSV 已寄到牆主 email。";
+  if(game.reportStatus==="sending"||gameReportSending) return "📧 成績 CSV 寄送中…";
+  if(game.reportStatus==="failed") return "⚠️ 成績 CSV 寄送失敗"+(game.reportError?"："+esc(game.reportError):"")+"，可重新寄送或手動匯出。";
+  return "📧 比賽結束後將自動寄成績 CSV 到牆主 email。";
+}
+function buildGameCSV(){
+  const total=Number(game.questionCount)||gameQs.length;
+  const headers=["名次","暱稱","總分","答對題數","總題數"];
+  for(let i=0;i<total;i++) headers.push(`第${i+1}題題目`,`第${i+1}題作答`,`第${i+1}題是否答對`,`第${i+1}題得分`);
+  const rows=sortedPlayers().map((p,rank)=>{
+    const row=[rank+1,p.name||"匿名",p.score||0,p.correctCount||0,total];
+    for(let i=0;i<total;i++){
+      const q=gameQs.find(x=>x.i===i), a=gameAnswers.find(x=>x.playerId===p.id&&x.qIndex===i);
+      const choice=a?`${GAME_LETTERS[a.choice]||a.choice+1}. ${(q?.options||[])[a.choice]??""}`:"未作答";
+      row.push(q?.title||"",choice,a?(a.correct?"是":"否"):"否",a?.score||0);
+    }
+    return row;
+  });
+  const csv="\ufeff"+[headers,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const title=String(game.title||"競賽").replace(/[\\/:*?"<>|\s]+/g,"-").replace(/^-+|-+$/g,"")||"競賽";
+  return {csv,filename:`競賽成績-${title}-${stamp}.csv`};
+}
+async function maybeSendGameReport(force){
+  if(!game||game.status!=="finished"||gameReportSending) return;
+  if(gameRole!=="host"&&!(gameBoard===boardId&&isOwner())) return;
+  if(!force&&game.reportStatus!=="pending"&&game.reportStatus!=="sending") return;
+  if(game.emailReport===false) return;
+  if(game.reportStatus==="sent") return;
+  if(game.reportStatus==="failed"&&!force) return;
+  const url=window.DRIVE_UPLOAD_URL||"";
+  gameReportSending=true;
+  try{
+    if(!url) throw new Error("尚未設定 Apps Script 寄信服務");
+    // 以 transaction 認領寄送權，避免多分頁/重整重複寄；sending 超過 2 分鐘視為中斷可重領
+    let claimed=false;
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(gameRef()); if(!snap.exists()) return;
+      const g=snap.data();
+      if(g.emailReport===false||g.reportStatus==="sent") return;
+      if(g.reportStatus==="sending"&&Date.now()-(g.reportAttemptAtMs||0)<120000) return;
+      if(g.reportStatus==="failed"&&!force) return;
+      tx.update(gameRef(),{reportStatus:"sending",reportAttemptAtMs:Date.now(),reportError:""});
+      claimed=true;
+    });
+    if(!claimed) return;
+    const {csv,filename}=buildGameCSV();
+    const top=sortedPlayers().slice(0,3).map((p,i)=>`${i+1}. ${p.name}（${p.score||0} 分）`).join("\n");
+    const body=`Teacher Wall 競賽成績\n\n牆面：${game.title||""}\n題數：${game.questionCount} 題\n參賽人數：${gamePlayers.length} 人\n\n前三名：\n${top||"（無）"}\n\n完整成績請見附件 CSV。`;
+    const resp=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"sendGameReport",reportId:gameBoard+"/"+gameId,subject:`【Teacher Wall】競賽成績：${game.title||"競賽"}`,body,filename,csv})});
+    const data=await resp.json().catch(()=>({}));
+    if(!resp.ok||!data.ok) throw new Error(data.error||("寄信服務回應 "+resp.status));
+    await updateDoc(gameRef(),{reportStatus:"sent",reportSentAt:serverTimestamp(),reportError:""});
+  }catch(e){
+    console.error("sendGameReport failed",e);
+    try{ await updateDoc(gameRef(),{reportStatus:"failed",reportError:String(e.message||e).slice(0,200)}); }catch(_){}
+  }finally{ gameReportSending=false; renderGame(); }
+}
+function exportGameCSV(){
+  if(!game) return;
+  const {csv,filename}=buildGameCSV();
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a"); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function bindGameButtons(){
   document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{ await deleteDoc(doc(db,"boards",gameBoard,"games",gameId,"players",b.dataset.kick)); });
   document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>answerGame(Number(b.dataset.choice)));
@@ -1874,6 +1967,13 @@ function bindGameButtons(){
   const rv=$("gameReveal"); if(rv) rv.onclick=revealGame;
   const bd=$("gameBoardBtn"); if(bd) bd.onclick=async()=>updateDoc(gameRef(),{status:"leaderboard"});
   const nx=$("gameNext"); if(nx) nx.onclick=nextGame;
+  const ex=$("gameExport"); if(ex) ex.onclick=exportGameCSV;
+  const rs=$("gameReportResend"); if(rs) rs.onclick=()=>maybeSendGameReport(true);
+  const tg=$("gameEmailToggle"); if(tg) tg.onchange=async()=>{
+    localStorage.setItem("game-email-report",tg.checked?"1":"0");
+    await updateDoc(gameRef(),{emailReport:tg.checked,reportStatus:tg.checked?(game.reportStatus==="sent"?"sent":"pending"):"off"});
+    if(tg.checked) maybeSendGameReport(true);
+  };
   const dn=$("gameDone"); if(dn) dn.onclick=()=>{ closeGame(); gameId=null; };
 }
 async function joinGame(){
@@ -1914,6 +2014,7 @@ async function revealGame(){
 async function nextGame(){
   if(game.currentQuestion+1>=game.questionCount){
     await updateDoc(gameRef(),{status:"finished",finishedAt:serverTimestamp()});
+    setTimeout(()=>maybeSendGameReport(false),500);
     if(game.pin) deleteDoc(doc(db,"pinIndex",game.pin)).catch(()=>{});
   } else startQuestion(game.currentQuestion+1);
 }
