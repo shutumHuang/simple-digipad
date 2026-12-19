@@ -7,3 +7,4 @@ firestore-debug.log
 !public/ai-posting-skill.zip
 !public/wall-content-editor-skill.zip
 !public/teacher-wall-install-skill.zip
+__pycache__/
