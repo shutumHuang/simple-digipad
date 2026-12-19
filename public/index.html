@@ -259,10 +259,10 @@
   .thumb.cur{border-color:#facc15}
 
   /* 即時示範 PiP（桌面 getDisplayMedia） */
-  .livepip{position:absolute;right:8px;top:40px;width:min(68vw,1100px);min-width:200px;max-width:96vw;max-height:calc(100dvh - 48px);background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;border:2px solid rgba(255,255,255,.25)}
+  .livepip{position:absolute;right:74px;top:40px;width:min(68vw,1100px);min-width:200px;max-width:96vw;max-height:calc(100dvh - 48px);background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;border:2px solid rgba(255,255,255,.25)}
   .livepip.on{display:flex}
-  .livepip.left{right:auto;left:10px}
-  .livepip.full{inset:40px 8px 64px 8px;width:auto;min-width:0;max-width:none;max-height:none}
+  .livepip.left{right:auto;left:74px}
+  .livepip.full{inset:40px 74px 64px 74px;width:auto;min-width:0;max-width:none;max-height:none}
   .livepip video{width:100%;height:auto;aspect-ratio:var(--live-ar,16/9);flex:none;object-fit:contain;object-position:center;background:#000;display:block}
   .livepip.full video{flex:1;min-height:0;height:100%}
   .livebar{display:flex;gap:6px;align-items:center;padding:5px 9px;background:rgba(17,24,39,.95);cursor:move;touch-action:none;user-select:none}
@@ -271,8 +271,18 @@
   .livebar button:hover{background:rgba(255,255,255,.3)}
   .liveresize{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.55) 50%)}
   .livepip.full .liveresize{display:none}
-  .slides.live-on:not(.live-full) .slide-stage{padding-right:var(--live-pad,min(69vw,1130px))}
-  .slides.live-on.live-left:not(.live-full) .slide-stage{padding-right:66px;padding-left:var(--live-pad,min(69vw,1130px))}
+  .slides.live-on:not(.live-full) .slide-stage{padding-left:18px;padding-right:var(--live-pad,min(69vw,1130px))}
+  .slides.live-on.live-left:not(.live-full) .slide-stage{padding-right:18px;padding-left:var(--live-pad,min(69vw,1130px))}
+  /* 即時示範時投影片填滿剩餘空間：放寬寬度、放大字級，減少中間空白 */
+  .slides.live-on:not(.live-full) .slidecard{max-width:none;width:100%}
+  .slides.live-on:not(.live-full) .slidecard.textslide{max-width:none;width:100%;padding:0 6px}
+  .slides.live-on:not(.live-full) .slidecard.textslide h3{font-size:clamp(38px,4.4vw,62px);line-height:1.25;margin:6px 0 14px}
+  .slides.live-on:not(.live-full) .slidecard.textslide .text{font-size:clamp(23px,2.35vw,34px);line-height:1.55}
+  .slides.live-on:not(.live-full) .slidecard h3{font-size:clamp(30px,3vw,44px)}
+  .slides.live-on:not(.live-full) .slidecard .text{font-size:clamp(21px,2vw,30px);line-height:1.55}
+  .slides.live-on:not(.live-full) .mcap .t{font-size:clamp(27px,2.6vw,38px)}
+  .slides.live-on:not(.live-full) .mcap .b{font-size:clamp(21px,2vw,30px);line-height:1.55}
+  .slides.live-on:not(.live-full) .mwrap .media img{max-height:calc(100dvh - 150px)}
   .livehint{position:absolute;left:50%;top:70px;transform:translateX(-50%);max-width:min(92vw,560px);background:#fff;color:#1f2937;border-radius:16px;padding:16px 20px;font-size:16px;line-height:1.6;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:7;text-align:center}
   .livehint button{margin-top:10px;background:#111827;color:#fff;border:0;border-radius:999px;padding:8px 20px;font:inherit;cursor:pointer}
   .qrpanel{position:absolute;right:18px;top:60px;background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;font-size:13px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:5}
@@ -1355,9 +1365,16 @@ function fitSlide(){
   const card = st.querySelector(".slidecard");
   if (!card) return;
   card.style.transform = "";
+  const cs = getComputedStyle(st);
+  const availW = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const availH = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
   const r = card.getBoundingClientRect();
-  const s = Math.min(1, (st.clientHeight - 8) / r.height, (st.clientWidth - 8) / r.width);
-  if (s < 1) card.style.transform = `scale(${s})`;
+  if (!r.width || !r.height) return;
+  /* 即時示範時允許放大填滿剩餘空間（純文字卡上限較高），平常只縮小不放大 */
+  const live = slidesEl.classList.contains("live-on") && !slidesEl.classList.contains("live-full");
+  const cap = live ? (card.classList.contains("textslide") ? 1.7 : 1.25) : 1;
+  const s = Math.min(cap, availH / r.height, availW / r.width);
+  if (Math.abs(s - 1) > 0.01) card.style.transform = `scale(${s})`;
 }
 /* 測驗/Q&A 在簡報中自動多一頁結果（題目頁 → 結果頁），其餘一卡一頁 */
 function slideEntries(){
@@ -1435,9 +1452,9 @@ function fitLivePip(){
   let w = availW, h = w / ar;
   if (h > availH) { h = availH; w = h * ar; }
   pip.style.width = Math.max(200, Math.round(w)) + "px";
-  slidesEl.style.setProperty("--live-pad", (Math.round(w) + 30) + "px");
+  slidesEl.style.setProperty("--live-pad", (Math.round(w) + 84) + "px");
 }
-window.addEventListener("resize", () => { if (liveStream) fitLivePip(); });
+window.addEventListener("resize", () => { if (liveStream) { fitLivePip(); fitSlide(); } });
 const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function showLiveHint(msg){ $("liveHintText").textContent = msg; $("liveHint").hidden = false; }
 $("liveHintOk").onclick = () => { $("liveHint").hidden = true; };
@@ -1513,7 +1530,7 @@ $("liveFull").onclick = () => {
     liveManualSize = true;
     const v = $("liveVideo"), ar = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16/9;
     const maxByH = Math.max(220, (window.innerHeight - 48 - ($("liveBar").offsetHeight || 38)) * ar);
-    const nw = Math.max(200, Math.min(window.innerWidth * 0.96, maxByH, rez.w + e.clientX - rez.x)); pip.style.width = nw + "px"; slidesEl.style.setProperty("--live-pad", (Math.round(nw) + 30) + "px");
+    const nw = Math.max(200, Math.min(window.innerWidth * 0.96, maxByH, rez.w + e.clientX - rez.x)); pip.style.width = nw + "px"; slidesEl.style.setProperty("--live-pad", (Math.round(nw) + 84) + "px");
   });
   grip.addEventListener("pointerup", () => { rez = null; fitSlide(); });
 })();
