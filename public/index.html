@@ -452,11 +452,11 @@
         </div>
       </div>
     </div>
-    <div class="desc" id="boardDesc">按右下角「＋ 張貼」，或在牆上點兩下，就能張貼</div>
-    <button id="claimBtn" type="button" hidden style="margin-top:10px;background:#facc15;color:#1f2937;font-weight:700">認領這面牆（成為牆主）</button>
+    <div class="desc" id="boardDesc">按右下角「＋ 張貼」，或在牆上點兩下，就能把想法貼上來</div>
+    <button id="claimBtn" type="button" hidden style="margin-top:10px;background:#facc15;color:#1f2937;font-weight:700">認領這面牆，成為牆主</button>
     <div class="mode" id="ownerNote" style="margin-top:6px"></div>
   </div>
-  <div class="hint" id="hintBar">小提示：在牆面空白處點兩下也能新增貼文 · 格式可以隨時切換，內容不會不見 <button class="iconbtn" id="hintClose" type="button" aria-label="關閉提示">✕</button></div>
+  <div class="hint" id="hintBar">小提示：在牆面空白處點兩下也能新增貼文 · 版面隨時切換，內容不會不見，放心試 <button class="iconbtn" id="hintClose" type="button" aria-label="關閉提示">✕</button></div>
   <div id="spotBanner" hidden style="max-width:900px;margin:0 auto 14px;text-align:center;background:#111827;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer">📽 老師正在進行簡報聚光燈，點這裡跟隨 →</div>
   <div id="board"></div>
 </main>
@@ -465,27 +465,27 @@
   <div class="homewrap">
     <div id="homeIntro">
       <h1 class="hometitle">YRES Teacher Wall</h1>
-      <p class="homelead">Padlet 風格的課堂共作牆 — 老師建一面牆、把連結給學生，學生<b>免登入</b>就能貼文、貼圖、貼影片。</p>
+      <p class="homelead">陪老師上課的一面牆 — 簡報、共作、競賽、互動、手機示範都在這裡。老師建一面牆、把連結給學生，學生<b>掃碼免登入</b>就能貼文、貼圖、貼影片，輕輕鬆鬆一起參與。</p>
       <div class="homecta">
         <button id="homeLoginBtn" type="button">以 Google 登入</button>
-        <a class="homedemo" href="?board=demo">先看看示範牆 →</a>
+        <a class="homedemo" href="?board=demo">先逛逛示範牆，看看怎麼用 →</a>
         <button class="homedemo" id="gameHomeBtn" type="button" style="border:0;cursor:pointer;font:inherit">🏆 輸入 PIN 加入競賽</button>
       </div>
       <div class="featuregrid">
-        <div class="feature"><b>📋 貼上即貼</b><span>按「＋ 張貼」後直接 Ctrl+V 貼上圖片或連結就能發布，幾乎不用打字，也能拖放檔案（存到老師的 Google Drive）。</span></div>
-        <div class="feature"><b>🧱 五種版面</b><span>牆面、欄位分區、網格、串流、自由形式，隨時切換，內容不會不見。</span></div>
-        <div class="feature"><b>📽 簡報＋聚光燈</b><span>一鍵把牆面變成全螢幕簡報；老師翻頁，學生的畫面自動同步跟隨。</span></div>
-        <div class="feature"><b>🔐 牆主制</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定，學生只能貼文、按讚、留言。</span></div>
-        <div class="feature"><b>🤖 AI 也能張貼</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能直接建牆、發文，還能幫你編修牆面：補插圖、做圖表、拆卡片。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
-        <div class="feature"><b>📱 即時示範</b><span>桌面簡報時把 iPad 畫面、學習吧或 Meet 分頁嵌在投影片旁邊，翻頁不中斷；iPad 畫面用傳輸線接電腦後選 QuickTime 視窗。</span></div>
-        <div class="feature"><b>🏆 競賽模式</b><span>把同一區段的測驗卡組成一場競賽：學生掃 QR 或輸入 PIN 加入，限時作答、速度計分、即時排行榜、頒獎台、成績 CSV 匯出與結束自動寄到牆主 email。</span></div>
-        <div class="feature"><b>📊 互動卡</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR 掃描即時參與，學生免登入就能作答、提問。</span></div>
+        <div class="feature"><b>📋 貼上去，就完成了</b><span>按「＋ 張貼」，直接貼上圖片或連結就能發布，幾乎不用打字；拖放檔案也可以，會存到老師的 Google Drive。</span></div>
+        <div class="feature"><b>🧱 五種版面，隨心換</b><span>牆面、欄位分區、網格、串流、自由形式，想怎麼排就怎麼排，隨時切換，內容不會不見。</span></div>
+        <div class="feature"><b>📽 一按就變簡報</b><span>一按把牆面變成全螢幕簡報；老師翻頁，學生的畫面會乖乖跟著走，不會迷路。</span></div>
+        <div class="feature"><b>🔐 你的牆，你作主</b><span>登入後建立的牆歸你管理：只有牆主能刪貼文、刪牆、改設定；學生安心貼文、按讚、留言就好。</span></div>
+        <div class="feature"><b>🤖 AI 陪你一起做</b><span>下載 AI 技能包，設定好自己的 Firebase 專案後，AI 助理就能陪你建牆、發文、編修牆面：補插圖、做圖表、拆卡片，老師只要拍板方向。<br><a href="ai-posting-skill.zip" download>⬇ 張貼技能包</a> · <a href="wall-content-editor-skill.zip" download>⬇ 編修技能包</a> · <a href="teacher-wall-install-skill.zip" download>⬇ 安裝技能包</a> · <a href="https://github.com/shutumHuang/simple-digipad" target="_blank" rel="noopener">GitHub 自架版</a></span></div>
+        <div class="feature"><b>📱 手機畫面陪你示範</b><span>桌面簡報時把手機、iPad 畫面或學習吧、Meet 分頁放在投影片旁邊，翻頁不中斷；Windows 加 iPhone 可用投屏工具把手機畫面變成視窗，Mac 用 QuickTime 選視窗。</span></div>
+        <div class="feature"><b>🏆 一起來競賽</b><span>把同一區段的測驗卡組成一場競賽：學生掃 QR 或輸入 PIN 加入，限時作答、速度計分、即時排行榜與頒獎台；成績會自己寄回牆主信箱，也能匯出 CSV。</span></div>
+        <div class="feature"><b>📊 讓全班一起參與</b><span>投票、Q&A、文字雲、測驗，簡報投影 QR，學生掃碼免登入就能作答、提問，每個人都有聲音。</span></div>
       </div>
-      <p class="homesteps">使用三步驟：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆並複製連結 → <b>3.</b> 學生打開連結開始貼文</p>
+      <p class="homesteps">開始很簡單：<b>1.</b> 老師以 Google 登入 → <b>2.</b> 建立新牆、複製連結 → <b>3.</b> 學生打開連結，開始貼文</p>
     </div>
     <div id="homeBoards" hidden>
       <h1 class="hometitle">我的牆面</h1>
-      <p class="homelead" id="homeBoardsLead">你建立或認領的牆都在這裡，點一張卡片就能開啟。</p>
+      <p class="homelead" id="homeBoardsLead">你建立或認領的牆都在這裡，點一張卡片就能開啟，慢慢來，不用急。</p>
       <div class="boardgrid" id="boardGrid"></div>
     </div>
   </div>
@@ -869,7 +869,7 @@ function bindCards(root){
 function render(){
   const list = visiblePosts();
   $("sectionList").innerHTML = [...new Set(posts.map(p=>p.section).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
-  if (!list.length && !(format==="shelf" && boardSections.length)) { boardEl.className=""; boardEl.innerHTML = `<div class="empty">還沒有貼文。<br>按右下角的「＋ 張貼」，或在牆上點兩下，貼上第一張吧！</div>`; return; }
+  if (!list.length && !(format==="shelf" && boardSections.length)) { boardEl.className=""; boardEl.innerHTML = `<div class="empty">這面牆還空空的，沒關係。<br>按右下角「＋ 張貼」，或在牆上點兩下，貼上第一張吧！</div>`; return; }
   if (format === "shelf") {
     const sections = [...new Set([...boardSections, ...list.map(p=>p.section||"未分類")])];
     const colCards = s => list.filter(p=>(p.section||"未分類")===s).sort((a,b)=>{ const ao=a.order, bo=b.order; if (ao==null && bo==null) return 0; if (ao==null) return -1; if (bo==null) return 1; return ao-bo; });
@@ -1107,7 +1107,7 @@ function bindGrips(){
     };
   });
 }
-const DEFAULT_DESC = "按右下角「＋ 張貼」，或在牆上點兩下，就能張貼";
+const DEFAULT_DESC = "按右下角「＋ 張貼」，或在牆上點兩下，就能把想法貼上來";
 async function editBoardDesc(){
   if (useFirebase && !canManage()) return alert("只有牆主可以修改牆面說明");
   const cur = $("boardDesc").textContent.trim();
@@ -1132,7 +1132,7 @@ async function openMyBoards(){
   list.textContent = "載入中…";
   try {
     const snap = await getDocs(query(collection(db, "boards"), where("ownerUid", "==", currentUser.uid)));
-    if (snap.empty) { list.innerHTML = "你還沒有自己的牆面。<br>按上方「＋ 建立新牆」，新牆就會自動綁定你的帳號。"; return; }
+    if (snap.empty) { list.innerHTML = "你還沒有自己的牆面，沒關係。<br>按上方「＋ 建立新牆」，第一面牆就會自動綁定你的帳號。"; return; }
     list.innerHTML = snap.docs.map(d=>{ const t = d.data().title || d.id; return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07)"><a href="?board=${d.id}" style="flex:1;color:#0b57d0;text-decoration:none;font-weight:600">${esc(t)}</a><span style="color:var(--muted);font-size:12px">${esc(d.id)}</span><button class="ghost del-board" data-id="${d.id}" type="button">刪除</button></div>`; }).join("");
     list.querySelectorAll(".del-board").forEach(b=> b.onclick = async ()=>{
       if (!confirm("確定要刪除這面牆和裡面所有貼文嗎？此動作無法復原。")) return;
@@ -1440,7 +1440,7 @@ function rebuildSlides(){
 }
 function showSlide(){
   const stage = $("slideStage");
-  if (!slideList.length) { stage.innerHTML = `<div style="font-size:18px;opacity:.8">這面牆還沒有貼文可以簡報</div>`; $("slideCounter").textContent = "0 / 0"; $("filmstrip").innerHTML = ""; return; }
+  if (!slideList.length) { stage.innerHTML = `<div style="font-size:18px;opacity:.8">這面牆還沒有貼文，先貼一張，我們再一起簡報</div>`; $("slideCounter").textContent = "0 / 0"; $("filmstrip").innerHTML = ""; return; }
   const p = slideList[slideIdx];
   stage.innerHTML = slideHTML(p);
   bindInteractive(stage, p.id);
@@ -1476,7 +1476,7 @@ function enterFullscreen(){
 }
 function openSlideshow(startPostId){
   slideList = slideEntries();
-  if (!slideList.length) return alert("這面牆還沒有貼文，先貼一張再來簡報吧");
+  if (!slideList.length) return alert("這面牆還沒有貼文，先貼一張，再來簡報吧");
   slideIdx = 0;
   if (startPostId) { const i = slideList.findIndex(p => p.id === startPostId); if (i >= 0) slideIdx = i; }
   slidesOpen = true; slidesEl.classList.add("open");
